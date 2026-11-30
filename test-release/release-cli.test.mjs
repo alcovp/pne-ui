@@ -9,6 +9,7 @@ import {
     compareVersions,
     channelForVersion,
     ensureFreshVersion,
+    isDottedPrototype,
     tagForVersion,
     versionFromTag,
     readReleaseTag,
@@ -86,7 +87,7 @@ test('strict release versions and npm-style bump/channel boundaries', () => {
 })
 
 test('a prototype build is numbered on a candidate, goes to proto and is fresh against its own builds only', () => {
-    assert.deepEqual(parseVersion('1.2.3-rc.4.header.2'), {
+    assert.deepEqual(parseVersion('1.2.3-rc.4-header.2'), {
         major: 1,
         minor: 2,
         patch: 3,
@@ -95,29 +96,35 @@ test('a prototype build is numbered on a candidate, goes to proto and is fresh a
     })
     for (const invalid of [
         '1.2.3-header.1',
-        '1.2.3-rc.4.header',
-        '1.2.3-rc.4.header.0',
-        '1.2.3-rc.4.Header.1',
+        '1.2.3-rc.4-header',
+        '1.2.3-rc.4-header.0',
+        '1.2.3-rc.4-Header.1',
         '1.2.3.header.1',
     ])
         assert.throws(() => parseVersion(invalid))
-    assert.equal(channelForVersion('1.2.3-rc.4.header.1'), 'proto')
-    assert.equal(compareVersions('1.2.3-rc.4.header.1', '1.2.3-rc.4'), 1)
-    assert.equal(compareVersions('1.2.3-rc.4.header.9', '1.2.3-rc.5'), -1)
-    assert.equal(compareVersions('1.2.3-rc.5.header.2', '1.2.3-rc.4.header.9'), 1)
-    assert.equal(compareVersions('1.2.3-rc.4.header.2', '1.2.3-rc.4.header.10'), -1)
+    assert.equal(channelForVersion('1.2.3-rc.4-header.1'), 'proto')
+    assert.equal(compareVersions('1.2.3-rc.4-header.1', '1.2.3-rc.4'), 1)
+    assert.equal(compareVersions('1.2.3-rc.4-header.9', '1.2.3-rc.5'), -1)
+    assert.equal(compareVersions('1.2.3-rc.5-header.2', '1.2.3-rc.4-header.9'), 1)
+    assert.equal(compareVersions('1.2.3-rc.4-header.2', '1.2.3-rc.4-header.10'), -1)
     assert.throws(() => bumpVersion('1.2.3-rc.4', 'proto', 'prerelease'), /--version/)
+    // The first builds took a dot; they are still read (npm keeps them under proto), never prepared again.
+    assert.deepEqual(parseVersion('1.2.3-rc.4.header.2').prototype, {name: 'header', build: 2})
+    assert.equal(isDottedPrototype('1.2.3-rc.4.header.2'), true)
+    assert.equal(isDottedPrototype('1.2.3-rc.4-header.2'), false)
+    assert.equal(isDottedPrototype('1.2.3-rc.4'), false)
 
     const snapshot = {
-        versions: ['1.2.3-rc.4', '1.2.3-rc.5', '1.2.3-rc.4.menu.3'],
-        distTags: {latest: '1.2.2', next: '1.2.3-rc.5', proto: '1.2.3-rc.4.menu.3'},
+        versions: ['1.2.3-rc.4', '1.2.3-rc.5', '1.2.3-rc.4-menu.3', '1.2.3-rc.4.header.2'],
+        distTags: {latest: '1.2.2', next: '1.2.3-rc.5', proto: '1.2.3-rc.4-menu.3'},
     }
-    // The release line has moved on to rc.5 and another prototype is at build 3: neither stops header.1.
-    ensureFreshVersion('1.2.3-rc.4.header.1', snapshot)
-    const published = {...snapshot, versions: [...snapshot.versions, '1.2.3-rc.5.header.2']}
-    assert.throws(() => ensureFreshVersion('1.2.3-rc.5.header.2', published), /already published/)
-    assert.throws(() => ensureFreshVersion('1.2.3-rc.4.header.3', published), /regress prototype header/)
-    ensureFreshVersion('1.2.3-rc.5.header.3', published)
+    // The release line has moved on to rc.5 and another prototype is at build 3: neither stops header.3.
+    ensureFreshVersion('1.2.3-rc.4-header.3', snapshot)
+    assert.throws(() => ensureFreshVersion('1.2.3-rc.4-header.1', snapshot), /regress prototype header/)
+    const published = {...snapshot, versions: [...snapshot.versions, '1.2.3-rc.5-header.2']}
+    assert.throws(() => ensureFreshVersion('1.2.3-rc.5-header.2', published), /already published/)
+    assert.throws(() => ensureFreshVersion('1.2.3-rc.4-header.3', published), /regress prototype header/)
+    ensureFreshVersion('1.2.3-rc.5-header.3', published)
 })
 
 test('prepare commits only the version and annotates locally, without registry or remote writes', async t => {
@@ -145,14 +152,15 @@ test('a prototype build is prepared on any branch with an explicit version only'
     await f.git(['switch', '-c', 'issue1-header'])
     await assert.rejects(f.invoke(['prepare', '--channel', 'proto', '--bump', 'prerelease']), /--version/)
     await assert.rejects(f.invoke(['prepare', '--channel', 'proto', '--version', '1.2.3-rc.1']), /channel/)
-    const result = await f.invoke(['prepare', '--channel', 'proto', '--version', '1.2.3-rc.0.header.1'], {
+    await assert.rejects(f.invoke(['prepare', '--channel', 'proto', '--version', '1.2.3-rc.0.header.1']), /hyphen/)
+    const result = await f.invoke(['prepare', '--channel', 'proto', '--version', '1.2.3-rc.0-header.1'], {
         fetchImpl: () => {
             throw new Error('Unexpected network')
         },
     })
-    assert.equal(result.version, '1.2.3-rc.0.header.1')
+    assert.equal(result.version, '1.2.3-rc.0-header.1')
     assert.deepEqual(await readReleaseTag(result.tag, {cwd: f.cwd}), {
-        version: '1.2.3-rc.0.header.1',
+        version: '1.2.3-rc.0-header.1',
         channel: 'proto',
         branch: 'issue1-header',
         commit: result.commit,

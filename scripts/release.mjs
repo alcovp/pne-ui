@@ -6,6 +6,7 @@ import {
     parseVersion,
     compareVersions,
     channelForVersion,
+    isDottedPrototype,
     tagForVersion,
     versionFromTag,
     readReleaseTag,
@@ -39,7 +40,7 @@ function argumentsFor(argv) {
 export function bumpVersion(current, channel, bump) {
     let {major, minor, patch, rc} = parseVersion(current)
     if (!['patch', 'minor', 'major', 'prerelease'].includes(bump)) throw new Error('Unknown version bump')
-    if (channel === 'proto') throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.71.header.1')
+    if (channel === 'proto') throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.72-header.1')
     if (channel !== 'next' && channel !== 'latest') throw new Error('Invalid release channel')
     if (bump === 'prerelease') {
         if (channel !== 'next') throw new Error('prerelease requires the next channel')
@@ -127,7 +128,7 @@ export async function main(argv, {cwd = process.cwd(), fetchImpl = fetch, fixtur
         if (!['next', 'latest', 'proto'].includes(channel) || Boolean(options.bump) === Boolean(options.version))
             throw new Error('Select a channel and exactly one of --bump or --version')
         if (channel === 'proto' && !options.version)
-            throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.71.header.1')
+            throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.72-header.1')
         if (channel === 'latest' && branch !== config.stableBranch) throw new Error('Stable releases require master')
         const version = options.bump
             ? bumpVersion(manifest.version, channel, options.bump)
@@ -135,6 +136,10 @@ export async function main(argv, {cwd = process.cwd(), fetchImpl = fetch, fixtur
               ? manifest.version
               : options.version
         if (channelForVersion(version) !== channel) throw new Error('Version does not match release channel')
+        if (isDottedPrototype(version))
+            throw new Error(
+                'A prototype joins its name with a hyphen, e.g. 5.0.0-rc.72-header.1: Module Federation counts 5.0.0-rc.72.header.1 older than 5.0.0-rc.72',
+            )
         if (options.version !== 'current' && compareVersions(version, manifest.version) <= 0)
             throw new Error('New version must be greater than current; use --version current to tag HEAD')
         const tag = tagForVersion(version)

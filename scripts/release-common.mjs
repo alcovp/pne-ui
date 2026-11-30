@@ -12,11 +12,16 @@ export const RELEASE_CONFIG = Object.freeze({
 
 /*
  * X.Y.Z is a stable release (npm `latest`), X.Y.Z-rc.N a candidate of the next one (`next`), and
- * X.Y.Z-rc.N.<name>.<build> a build of a prototype made on that candidate (`proto`): a branch that is not the next
- * release gets packages of its own without taking the numbers of the release line.
+ * X.Y.Z-rc.N-<name>.<build> a build of a prototype made on that candidate (`proto`): a branch that is not the next
+ * release gets packages of its own without taking the numbers of the release line. A hyphen joins the name to the
+ * candidate's number: Module Federation (2.9.2) counts X.Y.Z-rc.N.<name>.<build> older than X.Y.Z-rc.N, so a remote
+ * built on that candidate refused a host on such a build. The first two builds took the dot and still parse.
  */
 const VERSION_PATTERN =
-    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.(0|[1-9]\d*)(?:\.([a-z][a-z0-9-]*)\.([1-9]\d*))?)?$/
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.(0|[1-9]\d*)(?:[.-]([a-z][a-z0-9-]*)\.([1-9]\d*))?)?$/
+
+/** A prototype build named with a dot after the candidate's number (5.0.0-rc.71.header.1): read, never prepared. */
+export const isDottedPrototype = version => /^\d+\.\d+\.\d+-rc\.\d+\.[a-z]/.test(version)
 
 export function parseVersion(version) {
     const match = typeof version === 'string' ? VERSION_PATTERN.exec(version) : null
@@ -39,7 +44,9 @@ export function compareVersions(a, b) {
         if (right.rc === null) return -1
         return Math.sign(left.rc - right.rc)
     }
-    // A prototype build made on a candidate sorts after it, as in semver; builds of one prototype go by number.
+    // A prototype build made on a candidate sorts after it and before the next candidate (npm's semver puts the
+    // hyphenated one after every candidate; only builds of the same prototype are compared with it). Builds of one
+    // prototype go by number.
     if (!left.prototype || !right.prototype) return left.prototype ? 1 : right.prototype ? -1 : 0
     if (left.prototype.name !== right.prototype.name) return left.prototype.name < right.prototype.name ? -1 : 1
     return Math.sign(left.prototype.build - right.prototype.build)
