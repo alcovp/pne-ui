@@ -1,6 +1,7 @@
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import {Box, ButtonBase, IconButton, Stack, Tooltip} from '@mui/material'
+import {type Theme, ThemeProvider, useTheme} from '@mui/material/styles'
 import * as React from 'react'
 
 import {pneActionSpacing} from '../actionSpacing'
@@ -116,6 +117,48 @@ const measureFoldedBreadcrumbsWidth = (list: HTMLElement): number => {
     } finally {
         list.style.width = previousWidth
     }
+}
+
+type SizedRootProps = {ownerState: {size?: unknown}}
+
+/** The theme's entry of a control whose look reads `ownerState.size`, with that size passed through `map` first. */
+const withSize = <T,>(entry: T, map: (size: unknown) => unknown): T => {
+    const styleOverrides = (entry as {styleOverrides?: {root?: unknown}} | undefined)?.styleOverrides
+    const root = styleOverrides?.root
+    if (typeof root !== 'function') {
+        return entry
+    }
+    return {
+        ...entry,
+        styleOverrides: {
+            ...styleOverrides,
+            root: (props: SizedRootProps) =>
+                root({...props, ownerState: {...props.ownerState, size: map(props.ownerState.size)}}),
+        },
+    }
+}
+
+const largeToMedium = (size: unknown) => (size === 'large' ? 'medium' : size)
+
+/**
+ * The row is 64px around 32px controls. A page sizes its controls for its own bar elsewhere (40px buttons beside
+ * the title under the old menu): in the row a large button or icon button takes the medium size (32px) and a
+ * group of toggles the small one (32px). Outside the row the same controls keep the size the page gave them.
+ */
+const compactControlsTheme = (outer: Theme): Theme => ({
+    ...outer,
+    components: {
+        ...outer.components,
+        MuiButton: withSize(outer.components?.MuiButton, largeToMedium),
+        MuiIconButton: withSize(outer.components?.MuiIconButton, largeToMedium),
+        MuiToggleButtonGroup: withSize(outer.components?.MuiToggleButtonGroup, () => 'small'),
+    },
+})
+
+const CompactControls = ({children}: {children: React.ReactNode}) => {
+    const outer = useTheme()
+    const theme = React.useMemo(() => compactControlsTheme(outer), [outer])
+    return <ThemeProvider theme={theme}>{children}</ThemeProvider>
 }
 
 type EntityLabelProps = {
@@ -340,14 +383,14 @@ export const PnePageHeader = ({
                             minWidth: 0,
                             ml: 'auto',
                             '&:empty': {display: 'none'},
-                            // The row is 64px around 32px controls. A checkbox or a radio keeps MUI's hit area
-                            // around its box (38px around the small one, 42px around the medium one): it reaches
-                            // into the row's padding instead of making the row taller.
+                            // The row is 64px around 32px controls (compactControlsTheme). A checkbox or a radio
+                            // keeps MUI's hit area around its box (38px around the small one, 42px around the
+                            // medium one): it reaches into the row's padding instead of making the row taller.
                             '& .MuiCheckbox-sizeSmall, & .MuiRadio-sizeSmall': {marginBlock: '-3px'},
                             '& .MuiCheckbox-sizeMedium, & .MuiRadio-sizeMedium': {marginBlock: '-5px'},
                         }}
                     >
-                        {actions}
+                        <CompactControls>{actions}</CompactControls>
                     </Stack>
                 )}
                 {notice !== undefined && notice !== null && notice !== false && (

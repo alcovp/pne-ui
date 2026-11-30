@@ -1,3 +1,5 @@
+import AddIcon from '@mui/icons-material/Add'
+import {Button, IconButton, ToggleButton, ToggleButtonGroup} from '@mui/material'
 import {act, fireEvent, render, screen, within} from '@testing-library/react'
 import * as React from 'react'
 
@@ -5,7 +7,9 @@ import {
     PAYNET_LEFT_MENU_PAGE_HEADER_INSET,
     PNE_PAGE_HEADER_HEIGHT_VARIABLE,
     PnePageHeader,
+    PneThemeProvider,
     type PneBreadcrumbItem,
+    type Skin,
 } from '../src'
 
 const createMatchMedia =
@@ -188,5 +192,39 @@ describe('PnePageHeader', () => {
             ) as CSSMediaRule | undefined
         expect(rule).toBeDefined()
         expect((rule?.cssRules[0] as CSSStyleRule).style.getPropertyValue('padding-left')).toBe('56px')
+    })
+
+    it('draws the controls of the row 32px high, and leaves the same controls outside the row as the page sized them', () => {
+        render(
+            <PneThemeProvider skin={{experimentalColor: '#026fd7'} as Skin}>
+                <PnePageHeader
+                    breadcrumbs={listTrail}
+                    actions={
+                        <>
+                            <Button size='large'>Create</Button>
+                            <IconButton size='large' aria-label='Add'>
+                                <AddIcon />
+                            </IconButton>
+                            <ToggleButtonGroup value='list' aria-label='View'>
+                                <ToggleButton value='list'>List</ToggleButton>
+                                <ToggleButton value='sync'>Sync</ToggleButton>
+                            </ToggleButtonGroup>
+                        </>
+                    }
+                />
+                <Button size='large'>Elsewhere</Button>
+            </PneThemeProvider>,
+        )
+
+        const heightOf = (element: HTMLElement) => {
+            const style = window.getComputedStyle(element)
+            return style.getPropertyValue('min-height') || style.getPropertyValue('height')
+        }
+        expect(heightOf(screen.getByRole('button', {name: 'Create'}))).toBe('32px')
+        expect(window.getComputedStyle(screen.getByRole('button', {name: 'Add'})).getPropertyValue('height')).toBe(
+            '32px',
+        )
+        expect(heightOf(screen.getByRole('group', {name: 'View'}))).toBe('32px')
+        expect(heightOf(screen.getByRole('button', {name: 'Elsewhere'}))).toBe('40px')
     })
 })
