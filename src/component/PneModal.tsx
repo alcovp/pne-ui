@@ -9,6 +9,7 @@ import {PneCloseIcon} from './dropdown/dropdownLook'
 import {pneIconActionSx} from './iconActionLook'
 import {PneSurface, PneSurfaceBody, PneSurfaceFooter, PneSurfaceHeader} from './internal/PneSurface'
 import {hasRenderableContent} from './internal/hasRenderableContent'
+import {PneToneGlyph} from './internal/toneGlyphs'
 import {usePneModalFrame} from './internal/usePneModalFrame'
 
 export type PneModalDataAttributes = {
@@ -90,6 +91,16 @@ export interface PneModalSlotProps {
 
 export type PneModalTitle = React.ReactNode
 
+/**
+ * `action` is the UI Kit Action window: a decision on one action that asks for nothing to be filled in. The sign
+ * of its tone stands in a circle over the title and the text, all in the middle; the buttons stand at the right;
+ * there are no lines. A window with fields or a table is the default one.
+ */
+export type PneModalVariant = 'default' | 'action'
+
+/** The tone of an action window: `warning` a weighty step, `danger` a destructive one, `info` a neutral one. */
+export type PneModalTone = 'info' | 'warning' | 'danger'
+
 type PneModalAccessibleName =
     | {
           /** Fallback used when the title value is null or empty. Components that render null must be omitted explicitly. */
@@ -126,6 +137,12 @@ type PneModalOwnProps = {
     resizable?: boolean
     slotProps?: PneModalSlotProps
     subtitle?: React.ReactNode
+    /** `action`: the window of a decision on one action (see `PneModalVariant`). */
+    variant?: PneModalVariant
+    /** The tone of an action window, the colour of its sign. Default `warning`. */
+    tone?: PneModalTone
+    /** The glyph in the circle of an action window instead of the sign of its tone (a bin for a removal). */
+    icon?: React.ReactNode
 }
 
 export type PneModalProps = PneModalOwnProps & PneModalAccessibleName & PneModalDataAttributes
@@ -152,8 +169,12 @@ const PneModal = function PneModal({
         slotProps,
         subtitle,
         title,
+        variant = 'default',
+        tone = 'warning',
+        icon,
         ...directContainerDataAttributes
     } = props
+    const isAction = variant === 'action'
 
     const [containerElement, setContainerElement] = React.useState<HTMLDivElement | null>(null)
     const focusBeforeBlockingRef = React.useRef<HTMLElement | null>(null)
@@ -173,20 +194,6 @@ const PneModal = function PneModal({
     const resolvedAriaLabel = normalizeLabel(ariaLabel)
     const windowFrame = usePneModalFrame({container: containerElement, movable, open, resizable})
     const hasBody = hasRenderableContent(children)
-    const [bodyIsOneRow, setBodyIsOneRow] = React.useState(false)
-
-    // A body of one row (a line of text, one control) reads with the title and the buttons as one block:
-    // lines 8px over and under it would only cage it. The observer reports at once and on each change.
-    React.useLayoutEffect(() => {
-        const body = containerElement?.querySelector<HTMLElement>(':scope > [data-pne-modal-body]')
-        if (!body || typeof ResizeObserver === 'undefined') return undefined
-
-        const observer = new ResizeObserver(() => {
-            setBodyIsOneRow(body.scrollHeight <= ONE_ROW_BODY_HEIGHT)
-        })
-        observer.observe(body)
-        return () => observer.disconnect()
-    }, [containerElement, hasBody])
 
     React.useLayoutEffect(() => exposeForwardedRef(ref, containerElement), [containerElement, ref])
 
@@ -280,7 +287,9 @@ const PneModal = function PneModal({
                 aria-modal='true'
                 className={className}
                 data-pne-modal-container='true'
-                data-pne-modal-lines={!hasBody || bodyIsOneRow ? 'none' : undefined}
+                data-pne-modal-lines={!hasBody || isAction ? 'none' : undefined}
+                data-pne-modal-variant={isAction ? 'action' : undefined}
+                data-pne-modal-tone={isAction ? tone : undefined}
                 data-pne-modal-movable={movable ? 'true' : undefined}
                 data-pne-modal-resizable={resizable ? 'true' : undefined}
                 data-pne-modal-action={windowFrame.action ?? undefined}
@@ -293,14 +302,69 @@ const PneModal = function PneModal({
                 ]}
             >
                 <span ref={setContainerAnchorRef} aria-hidden='true' hidden />
-                {(hasTitle || hasSubtitle || !hideCloseButton) && (
+                {(isAction ? !hideCloseButton : hasTitle || hasSubtitle || !hideCloseButton) && (
                     <Header
                         {...forwardedHeaderProps}
                         data-pne-modal-header='true'
                         inert={isBlocked ? true : forwardedHeaderProps.inert}
                         onPointerDown={handleHeaderPointerDown}
                     >
-                        <HeaderText>
+                        {!isAction && (
+                            <HeaderText>
+                                {hasTitle && (
+                                    <Typography
+                                        {...forwardedTitleProps}
+                                        component={titleComponent ?? 'h3'}
+                                        id={titleId}
+                                        sx={[
+                                            getModalTitleSx(forwardedTitleProps.color !== undefined),
+                                            ...(Array.isArray(titleSx) ? titleSx : [titleSx]),
+                                        ]}
+                                    >
+                                        {title}
+                                    </Typography>
+                                )}
+                                {hasSubtitle && (
+                                    <Typography
+                                        {...forwardedSubtitleProps}
+                                        component={subtitleComponent ?? 'span'}
+                                        id={subtitleId}
+                                        sx={[
+                                            modalSubtitleSx,
+                                            ...(Array.isArray(subtitleSx) ? subtitleSx : [subtitleSx]),
+                                        ]}
+                                    >
+                                        {subtitle}
+                                    </Typography>
+                                )}
+                            </HeaderText>
+                        )}
+                        {!hideCloseButton && (
+                            <IconButton
+                                {...forwardedCloseButtonProps}
+                                aria-label={resolvedCloseLabel}
+                                inert={isBlocked ? true : undefined}
+                                disableRipple
+                                sx={modalCloseButtonSx}
+                                onClick={handleCloseButtonClick}
+                                type='button'
+                            >
+                                <PneCloseIcon />
+                            </IconButton>
+                        )}
+                    </Header>
+                )}
+                {isAction ? (
+                    <Body
+                        {...forwardedBodyProps}
+                        data-pne-modal-body='true'
+                        data-pne-modal-last={actions == null ? 'true' : undefined}
+                        inert={isBlocked ? true : forwardedBodyProps.inert}
+                    >
+                        <ActionSign aria-hidden='true' data-pne-modal-sign='true'>
+                            {icon ?? <PneToneGlyph name={tone === 'info' ? 'info' : 'warning'} />}
+                        </ActionSign>
+                        <ActionText>
                             {hasTitle && (
                                 <Typography
                                     {...forwardedTitleProps}
@@ -324,31 +388,20 @@ const PneModal = function PneModal({
                                     {subtitle}
                                 </Typography>
                             )}
-                        </HeaderText>
-                        {!hideCloseButton && (
-                            <IconButton
-                                {...forwardedCloseButtonProps}
-                                aria-label={resolvedCloseLabel}
-                                inert={isBlocked ? true : undefined}
-                                disableRipple
-                                sx={modalCloseButtonSx}
-                                onClick={handleCloseButtonClick}
-                                type='button'
-                            >
-                                <PneCloseIcon />
-                            </IconButton>
-                        )}
-                    </Header>
-                )}
-                {children != null && (
-                    <Body
-                        {...forwardedBodyProps}
-                        data-pne-modal-body='true'
-                        data-pne-modal-last={actions == null ? 'true' : undefined}
-                        inert={isBlocked ? true : forwardedBodyProps.inert}
-                    >
-                        {children}
+                            {hasBody ? <ActionDescription>{children}</ActionDescription> : null}
+                        </ActionText>
                     </Body>
+                ) : (
+                    children != null && (
+                        <Body
+                            {...forwardedBodyProps}
+                            data-pne-modal-body='true'
+                            data-pne-modal-last={actions == null ? 'true' : undefined}
+                            inert={isBlocked ? true : forwardedBodyProps.inert}
+                        >
+                            {children}
+                        </Body>
+                    )
                 )}
                 {actions != null && (
                     <Footer
@@ -608,11 +661,14 @@ const warnAboutMissingAccessibleName = (open: boolean, hasTitle: boolean, ariaLa
 // UI Kit Modal: the window is a 16px-rounded card with 16px around its content, a 1px border and a soft
 // shadow. Its parts stand in that padding: the header and the buttons are parted from the body by
 // hairlines that keep 8px on each side, so the lines stop short of the window's edges. A window with no
-// body, or with a body of one row, draws no hairlines (`data-pne-modal-lines="none"`): two lines with
-// nothing or a single line between them part nothing. They keep their pixel, so the window does not jump.
+// body draws no hairlines (`data-pne-modal-lines="none"`): two lines with nothing between them part nothing.
+// They keep their pixel, so the window does not jump.
+//
+// UI Kit Action window (`data-pne-modal-variant="action"`): 480px wide; the close cross alone in the header row;
+// 24px lower the 56px circle of the tone with its 24px sign, 16px lower the title and the text in the middle,
+// 8px apart; 64px lower the buttons at the right. No lines.
 const WINDOW_PADDING = 16
-// The paddings of the body and 32px of content: a line of text or one control of the usual size.
-const ONE_ROW_BODY_HEIGHT = 47
+const ACTION = '[data-pne-modal-variant="action"] > &'
 
 const Container = styled(PneSurface)(({theme}) => {
     const modal = resolvePneSemanticPalette(theme).modal
@@ -639,6 +695,16 @@ const Container = styled(PneSurface)(({theme}) => {
             touchAction: 'none',
             userSelect: 'none',
         },
+        '&[data-pne-modal-variant="action"]': {
+            minWidth: 0,
+            width: 'min(480px, calc(100vw - 32px))',
+        },
+        ...Object.fromEntries(
+            (['info', 'warning', 'danger'] as const).map(tone => [
+                `&[data-pne-modal-tone="${tone}"] [data-pne-modal-sign]`,
+                {backgroundColor: modal.action[tone].fill, color: modal.action[tone].sign},
+            ]),
+        ),
     }
 })
 
@@ -649,6 +715,11 @@ const Header = styled(PneSurfaceHeader)(({theme}) => ({
     padding: '0 0 8px',
     '[data-pne-modal-lines="none"] > &': {
         borderBottomColor: 'transparent',
+    },
+    [ACTION]: {
+        border: 'none',
+        justifyContent: 'flex-end',
+        padding: 0,
     },
 }))
 
@@ -670,13 +741,61 @@ const Body = styled(PneSurfaceBody)({
     '&[data-pne-modal-last]': {
         paddingBottom: 0,
     },
+    [ACTION]: {
+        alignItems: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        paddingBottom: 0,
+        paddingTop: '24px',
+        textAlign: 'center',
+    },
+    // An action window without the cross starts with its sign.
+    '[data-pne-modal-variant="action"] > :not([data-pne-modal-header]) + &': {
+        paddingTop: 0,
+    },
 })
+
+const ActionSign = styled('span')({
+    alignItems: 'center',
+    borderRadius: '50%',
+    display: 'flex',
+    flexShrink: 0,
+    height: '56px',
+    justifyContent: 'center',
+    width: '56px',
+    '& > svg': {
+        display: 'block',
+        height: '24px',
+        width: '24px',
+    },
+})
+
+// The title and the text of an action window; a long value (a key, an id) breaks anywhere instead of being cut.
+const ActionText = styled('div')({
+    alignSelf: 'stretch',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    overflowWrap: 'anywhere',
+})
+
+// UI Kit Helper: 12/16 in the secondary text colour.
+const ActionDescription = styled('div')(({theme}) => ({
+    color: resolvePneSemanticPalette(theme).modal.subtitle,
+    fontSize: '12px',
+    lineHeight: '16px',
+}))
 
 const Footer = styled(PneSurfaceFooter)(({theme}) => ({
     borderTop: `1px solid ${resolvePneSemanticPalette(theme).modal.divider}`,
     padding: '7px 0 0',
     '[data-pne-modal-lines="none"] > &': {
         borderTopColor: 'transparent',
+    },
+    [ACTION]: {
+        border: 'none',
+        paddingTop: '64px',
     },
 }))
 
@@ -700,7 +819,7 @@ const modalSubtitleSx: SxProps<Theme> = theme => ({
     color: resolvePneSemanticPalette(theme).modal.subtitle,
 })
 
-// UI Kit Icon action md: a 32px box with the 16px thin cross; hover and press colour only the icon.
+// UI Kit Icon action md: a 32px box with the 18px thin cross; hover and press colour only the icon.
 const modalCloseButtonSx = pneIconActionSx('medium')
 
 // The grip of a resizable window: two strokes in the lower right corner, inside the rounding of the window.

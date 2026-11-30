@@ -1,10 +1,11 @@
 import React, {createContext, useCallback, use, useEffect, useMemo, useRef, useState} from 'react'
-import {Box, Button, Stack, Typography} from '@mui/material'
+import {Box, Button} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import PneModal from '../PneModal'
+import PneModal, {type PneModalTone} from '../PneModal'
 import PneModalActions from '../PneModalActions'
 import {type AutoTestValue, createAutoTestAttributes} from '../AutoTestAttribute'
 import {hasRenderableContent} from '../internal/hasRenderableContent'
+import {PneToneGlyph} from '../internal/toneGlyphs'
 
 export type PneConfirmOptions = {
     /** Stable owner identity copied to the portal dialog's Selenium scope. */
@@ -17,11 +18,18 @@ export type PneConfirmOptions = {
     danger?: boolean
     /** Set to false for acknowledgement flows that intentionally have no cancel action. */
     showCancel?: boolean
+    /**
+     * The tone of the window (UI Kit Action window): the colour of its sign. By default `danger` for a
+     * destructive action, `info` for an acknowledgement without Cancel, `warning` otherwise.
+     */
+    tone?: PneModalTone
+    /** The glyph in the circle instead of the sign of the tone. */
+    icon?: React.ReactNode
 }
 
-export type PneConfirmDestructiveOptions = Omit<PneConfirmOptions, 'danger'>
-export type PneConfirmDeleteOptions = Omit<PneConfirmOptions, 'danger' | 'confirmLabel'>
-export type PneConfirmDeleteDefaultOptions = Omit<PneConfirmOptions, 'message' | 'danger'>
+export type PneConfirmDestructiveOptions = Omit<PneConfirmOptions, 'danger' | 'tone'>
+export type PneConfirmDeleteOptions = Omit<PneConfirmOptions, 'danger' | 'confirmLabel' | 'tone'>
+export type PneConfirmDeleteDefaultOptions = Omit<PneConfirmOptions, 'message' | 'danger' | 'tone'>
 
 export type PneConfirmProviderProps = {
     children: React.ReactNode
@@ -38,6 +46,8 @@ type PendingConfirm = {
     cancelLabel: string
     danger: boolean
     showCancel: boolean
+    tone: PneModalTone
+    icon?: React.ReactNode
     resolve: (accepted: boolean) => void
 }
 
@@ -90,6 +100,8 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
     const confirm = useCallback(
         (options: PneConfirmOptions = {}) =>
             new Promise<boolean>(resolve => {
+                const danger = options.danger ?? defaultOptions?.danger ?? false
+                const showCancel = options.showCancel ?? defaultOptions?.showCancel ?? true
                 const pending: PendingConfirm = {
                     requestId: ++requestIdRef.current,
                     autoTestValue: options.autoTestValue ?? defaultOptions?.autoTestValue,
@@ -98,8 +110,12 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                     message: options.message,
                     confirmLabel: options.confirmLabel ?? defaultOptions?.confirmLabel ?? fallbackStrings.confirmLabel,
                     cancelLabel: options.cancelLabel ?? defaultOptions?.cancelLabel ?? fallbackStrings.cancelLabel,
-                    danger: options.danger ?? defaultOptions?.danger ?? false,
-                    showCancel: options.showCancel ?? defaultOptions?.showCancel ?? true,
+                    danger,
+                    showCancel,
+                    tone:
+                        options.tone ??
+                        (danger ? 'danger' : (defaultOptions?.tone ?? (showCancel ? 'warning' : 'info'))),
+                    icon: options.icon ?? defaultOptions?.icon,
                     resolve,
                 }
 
@@ -116,8 +132,10 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
             defaultOptions?.cancelLabel,
             defaultOptions?.confirmLabel,
             defaultOptions?.danger,
+            defaultOptions?.icon,
             defaultOptions?.showCancel,
             defaultOptions?.title,
+            defaultOptions?.tone,
             fallbackStrings.cancelLabel,
             fallbackStrings.confirmLabel,
             fallbackStrings.title,
@@ -139,11 +157,14 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                 cancelLabel: options.cancelLabel ?? deleteOptions?.cancelLabel,
                 danger: true,
                 showCancel: options.showCancel ?? deleteOptions?.showCancel,
+                // A removal shows the bin; any other destructive step keeps the warning sign.
+                icon: options.icon ?? deleteOptions?.icon ?? <PneToneGlyph name='trash' />,
             }),
         [
             confirm,
             deleteOptions?.cancelLabel,
             deleteOptions?.confirmLabel,
+            deleteOptions?.icon,
             deleteOptions?.showCancel,
             deleteOptions?.title,
             fallbackStrings.deleteLabel,
@@ -199,6 +220,7 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                     />
                 }
                 closeLabel={current?.cancelLabel ?? fallbackStrings.cancelLabel}
+                icon={current?.icon}
                 open={Boolean(current)}
                 onClose={() => settle(current, false)}
                 slotProps={{
@@ -206,23 +228,11 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                     container: createAutoTestAttributes('alert.container', current?.autoTestValue),
                 }}
                 title={current?.title ?? fallbackStrings.title}
-                containerSx={{maxWidth: 480, width: 'calc(100% - 32px)', minWidth: 0}}
+                tone={current?.tone}
+                variant='action'
             >
                 {current && hasRenderableContent(current.message) ? (
-                    <Stack spacing={3}>
-                        <Box {...createAutoTestAttributes('alert.message')}>
-                            <Typography
-                                sx={{
-                                    fontSize: '14px',
-                                    lineHeight: '20px',
-                                    color: theme =>
-                                        theme.palette.mode === 'dark' ? theme.palette.text.primary : '#4E5D78',
-                                }}
-                            >
-                                {current.message}
-                            </Typography>
-                        </Box>
-                    </Stack>
+                    <Box {...createAutoTestAttributes('alert.message')}>{current.message}</Box>
                 ) : null}
             </PneModal>
         </PneConfirmContext>

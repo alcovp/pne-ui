@@ -35,6 +35,8 @@ export type {
     PneModalSubtitleSlotProps,
     PneModalTitle,
     PneModalTitleSlotProps,
+    PneModalTone,
+    PneModalVariant,
 } from '../component/PneModal'
 export {default as PneModalActions} from '../component/PneModalActions'
 export type {PneModalActionsProps} from '../component/PneModalActions'

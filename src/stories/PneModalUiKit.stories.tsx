@@ -22,7 +22,10 @@ const Specimen = ({
 }: {
     caption: string
     width?: number
-} & Pick<React.ComponentProps<typeof PneModal>, 'actions' | 'children' | 'subtitle' | 'hideCloseButton'> & {
+} & Pick<
+    React.ComponentProps<typeof PneModal>,
+    'actions' | 'children' | 'subtitle' | 'hideCloseButton' | 'variant' | 'tone' | 'icon'
+> & {
         title: string
     }) => (
     <Box>
@@ -42,6 +45,102 @@ const Specimen = ({
         />
     </Box>
 )
+
+// The buttons of a confirmation, as `usePneConfirm` renders them.
+const decision = (confirm: string, danger = false) => (
+    <PneModalActions
+        primary={
+            <Button color={danger ? 'error' : 'primary'} onClick={noop} size='medium' variant='contained'>
+                {confirm}
+            </Button>
+        }
+        secondary={
+            <Button onClick={noop} size='medium' variant='soft'>
+                Cancel
+            </Button>
+        }
+    />
+)
+
+const BIN = (
+    <svg
+        fill='none'
+        stroke='currentColor'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={1.5}
+        viewBox='0 0 24 24'
+    >
+        <path d='M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 11.6a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v5.5M14 11v5.5' />
+    </svg>
+)
+
+/**
+ * The UI Kit Action window (`variant="action"`): a decision on one action with nothing to fill in. Every
+ * confirmation of `usePneConfirm` is one; a window with fields stays the default one.
+ */
+export const ActionWindows: Story = {
+    render: () => (
+        <Stack spacing={2} sx={{p: 3}}>
+            <Typography sx={{fontSize: 14, color: 'text.secondary', maxWidth: 900}}>
+                The window of a decision on one action: the cross alone at the top, the sign of the tone in a circle,
+                the title and the text in the middle, the buttons at the right; no lines. Warning — a weighty step,
+                danger — a destructive one (the bin only for a removal), info — a neutral message.
+            </Typography>
+            <Stack direction='row' sx={{alignItems: 'flex-start', flexWrap: 'wrap', gap: 3}}>
+                <Specimen
+                    actions={decision('Reset')}
+                    caption='Warning'
+                    title='Reset the password'
+                    variant='action'
+                    width={480}
+                >
+                    A link to set a new password will be sent to mail@example.com.
+                </Specimen>
+                <Specimen
+                    actions={decision('Delete', true)}
+                    caption='Danger: a removal'
+                    icon={BIN}
+                    title='Delete the key'
+                    tone='danger'
+                    variant='action'
+                    width={480}
+                >
+                    Once deleted, the private key cannot be restored.
+                </Specimen>
+                <Specimen
+                    actions={decision('Disable', true)}
+                    caption='Danger: not a removal'
+                    title='Disable the gate'
+                    tone='danger'
+                    variant='action'
+                    width={480}
+                >
+                    Transactions through the gate 311056 stop at once; it can be enabled again later.
+                </Specimen>
+                <Specimen
+                    actions={
+                        <PneModalActions
+                            primary={
+                                <Button onClick={noop} size='medium' variant='contained'>
+                                    OK
+                                </Button>
+                            }
+                        />
+                    }
+                    caption='Info: an acknowledgement, a long value breaks anywhere'
+                    title='The report is queued'
+                    tone='info'
+                    variant='action'
+                    width={480}
+                >
+                    The report 9f2c1a7e-04b5-4c7d-9e3a-6b8d2f0a1c55_transactions_2026-12-01 will be sent to the
+                    operations mailbox.
+                </Specimen>
+            </Stack>
+        </Stack>
+    ),
+}
 
 const noop = () => undefined
 

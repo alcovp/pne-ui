@@ -14,8 +14,9 @@ export type PneFieldSizeConfig = {
     paddingEnd: number
     /** Between the text and an icon or a label inside the box. */
     gap: number
+    /** The glyph of an icon in the box, the chevron and the clear cross among them (UI Kit Icon slot inputs). */
     icon: number
-    /** The button of the chevron and of the clear cross. */
+    /** The slot of such an icon, as high as the line: a larger glyph reaches out of it evenly. */
     iconButton: number
     /** A picked value inside the box (UI Kit Badge): the field less 8px. */
     chip: {height: number; paddingInline: number; gap: number; remove: number; cross: number}
@@ -33,7 +34,7 @@ export const PNE_FIELD_SIZE: Record<PneFieldSize, PneFieldSizeConfig> = {
         paddingInline: 8,
         paddingEnd: 4,
         gap: 4,
-        icon: 14,
+        icon: 16,
         iconButton: 16,
         chip: {height: 16, paddingInline: 4, gap: 4, remove: 12, cross: 12},
         checkbox: 14,
@@ -46,7 +47,7 @@ export const PNE_FIELD_SIZE: Record<PneFieldSize, PneFieldSizeConfig> = {
         paddingInline: 8,
         paddingEnd: 6,
         gap: 8,
-        icon: 16,
+        icon: 18,
         iconButton: 20,
         chip: {height: 24, paddingInline: 8, gap: 4, remove: 16, cross: 14},
         checkbox: 16,
@@ -59,7 +60,7 @@ export const PNE_FIELD_SIZE: Record<PneFieldSize, PneFieldSizeConfig> = {
         paddingInline: 12,
         paddingEnd: 10,
         gap: 8,
-        icon: 18,
+        icon: 24,
         iconButton: 20,
         chip: {height: 32, paddingInline: 10, gap: 6, remove: 18, cross: 16},
         checkbox: 20,

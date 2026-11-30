@@ -2,6 +2,7 @@ import type {SxProps, Theme} from '@mui/material/styles'
 import type {SystemStyleObject} from '@mui/system'
 import {resolvePneSemanticPalette} from '../createTheme'
 import type {PneFieldPalette, PneFieldStateColors} from '../fieldPalette'
+import {PNE_ICON_SIZE_VAR} from '../iconButtonLook'
 import {PNE_FIELD_SIZE, PNE_FIELD_SIZES, type PneFieldSize} from './fieldSize'
 
 const stateColors = (colors: PneFieldStateColors): Record<string, string> => ({
@@ -29,8 +30,9 @@ const sizeRules = (size: PneFieldSize): Rules => {
     const root = `&[data-pne-size="${size}"]`
     const paddingBlock = (config.height - config.lineHeight) / 2
     const text = {fontSize: `${config.fontSize}px`, lineHeight: `${config.lineHeight}px`}
-    // The chevron of a select stands in the middle of its icon button, `paddingEnd` from the edge.
-    const chevronInset = config.paddingEnd + (config.iconButton - CHEVRON_SIZE) / 2
+    // The chevron of a select stands in the middle of its icon slot, `paddingEnd` from the edge; the 24px glyph of
+    // the large field reaches 2px out of its 20px slot on each side.
+    const chevronInset = config.paddingEnd + (config.iconButton - config.icon) / 2
     return {
         [`${root} .MuiInputBase-root`]: {
             ...text,
@@ -57,6 +59,8 @@ const sizeRules = (size: PneFieldSize): Rules => {
         [`${root} .MuiInputBase-input.MuiInputBase-inputAdornedStart`]: {paddingLeft: 0},
         [`${root} .MuiInputBase-input.MuiInputBase-inputAdornedEnd`]: {paddingRight: 0},
         [`${root} .MuiInputAdornment-positionStart`]: {marginRight: `${config.gap}px`, marginTop: 0},
+        // An icon in the box takes the icon size of the field, as the chevron does (an icon the page sized keeps its size).
+        [`${root} .MuiInputAdornment-root`]: {[PNE_ICON_SIZE_VAR]: `${config.icon}px`},
         [`${root} .MuiInputAdornment-positionEnd`]: {marginLeft: `${config.gap}px`},
         [`${root} .MuiInputAdornment-root, ${root} .MuiInputAdornment-root .MuiTypography-root`]: text,
         // UI Kit Field/Textarea, drawn at 32px: the first line as high as the value of the one-line field, the
@@ -97,7 +101,6 @@ const sizeRules = (size: PneFieldSize): Rules => {
     }
 }
 
-const CHEVRON_SIZE = 14
 const MULTILINE_PADDING_END = 4
 const MULTILINE_BOX_HEIGHT = 88
 

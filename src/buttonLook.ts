@@ -48,12 +48,17 @@ export type PneButtonSizeConfig = {
     paddingInline: number
     fontSize: number
     lineHeight: number
-    /** One icon scale for every button, as in UI Kit: 14 · 16 · 18. */
+    /** One icon scale for every button, as in UI Kit (Icon slot): 16 · 18 · 24. */
     icon: number
     /** Between the parts of the button. */
     gap: number
-    /** How far an icon moves towards the label: at small and medium it sits 2px closer. */
-    iconPull: number
+    /**
+     * Where an icon stands (UI Kit Icon slot Left and Right): `out` is how far the glyph reaches into the
+     * padding at its edge, `gap` the room between the glyph and the label. The glyph is larger than its slot,
+     * so the padding at an icon looks the same as at a label.
+     */
+    iconStart: {out: number; gap: number}
+    iconEnd: {out: number; gap: number}
 }
 
 /**
@@ -62,16 +67,27 @@ export type PneButtonSizeConfig = {
  * like a button without being one (the controls of a table band, an icon action) read it too.
  */
 export const PNE_BUTTON_SIZE: Record<PneButtonLookSize, PneButtonSizeConfig> = {
-    small: {height: 24, paddingBlock: 4, paddingInline: 8, fontSize: 12, lineHeight: 16, icon: 14, gap: 4, iconPull: 2},
+    small: {
+        height: 24,
+        paddingBlock: 4,
+        paddingInline: 8,
+        fontSize: 12,
+        lineHeight: 16,
+        icon: 16,
+        gap: 4,
+        iconStart: {out: 4, gap: 4},
+        iconEnd: {out: 4, gap: 4},
+    },
     medium: {
         height: 32,
         paddingBlock: 6,
         paddingInline: 12,
         fontSize: 14,
         lineHeight: 20,
-        icon: 16,
+        icon: 18,
         gap: 4,
-        iconPull: 2,
+        iconStart: {out: 4, gap: 6},
+        iconEnd: {out: 4, gap: 6},
     },
     large: {
         height: 40,
@@ -79,9 +95,10 @@ export const PNE_BUTTON_SIZE: Record<PneButtonLookSize, PneButtonSizeConfig> = {
         paddingInline: 16,
         fontSize: 14,
         lineHeight: 20,
-        icon: 18,
+        icon: 24,
         gap: 8,
-        iconPull: 0,
+        iconStart: {out: 8, gap: 7},
+        iconEnd: {out: 7, gap: 6},
     },
 }
 
@@ -122,7 +139,11 @@ const WORD_JOINER = '"\\2060"'
 
 const sizeStyle = (size: PneButtonLookSize): CSSObject => {
     const config = PNE_BUTTON_SIZE[size]
-    const iconPull = config.iconPull === 0 ? '0px' : `-${config.iconPull}px`
+    const {iconStart, iconEnd} = config
+    // An icon taller than the line (24px beside a 20px label) gives the overflow back, so the button keeps its height.
+    const iconBlock = `${Math.min(0, (config.lineHeight - config.icon) / 2)}px`
+    const startSlot: CSSObject = {marginLeft: `-${iconStart.out}px`, marginRight: `${iconStart.gap - config.gap}px`}
+    const endSlot: CSSObject = {marginLeft: `${iconEnd.gap - config.gap}px`, marginRight: `-${iconEnd.out}px`}
 
     return {
         border: 'none',
@@ -148,11 +169,11 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
         // The class is repeated so that these rules outrank the ones MUI gives the icon slots.
         '&&& .MuiButton-startIcon, &&& .MuiButton-endIcon': {
             display: 'inline-flex',
-            marginLeft: 0,
-            marginRight: 0,
+            marginBottom: iconBlock,
+            marginTop: iconBlock,
         },
-        '&&& .MuiButton-startIcon': {marginRight: iconPull},
-        '&&& .MuiButton-endIcon': {marginLeft: iconPull},
+        '&&& .MuiButton-startIcon': startSlot,
+        '&&& .MuiButton-endIcon': endSlot,
         '&&& .MuiButton-startIcon > *:nth-of-type(1), &&& .MuiButton-endIcon > *:nth-of-type(1)': {
             fontSize: config.icon,
         },
@@ -165,8 +186,12 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
         [`${WAITING} .MuiButton-startIcon, ${WAITING} .MuiButton-endIcon`]: {display: 'none'},
         [`${WAITING} .MuiButton-loadingIndicator`]: {
             fontSize: config.icon,
+            marginBottom: iconBlock,
+            marginTop: iconBlock,
             position: 'static',
+            ...startSlot,
         },
+        [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator`]: endSlot,
         [`${WAITING_CENTRE} .MuiButton-loadingIndicator`]: {fontSize: config.icon},
         // The label stands in the middle of the button at every screen scale (labelCentring.ts): the button is a
         // block whose one line is trimmed to the capital band and centred, and the icons are inline boxes
@@ -196,14 +221,14 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
                 // A block inside the inline slot (an image a page set to `display: block`) would break the line
                 // of the button in two: whatever stands in a slot is an inline block.
                 '&&& .MuiButton-startIcon > *, &&& .MuiButton-endIcon > *': {display: 'inline-block'},
-                '&&& .MuiButton-startIcon': {marginRight: `${config.gap - config.iconPull}px`},
-                '&&& .MuiButton-endIcon': {marginLeft: `${config.gap - config.iconPull}px`},
+                '&&& .MuiButton-startIcon': {marginRight: `${iconStart.gap}px`},
+                '&&& .MuiButton-endIcon': {marginLeft: `${iconEnd.gap}px`},
                 '&&& .MuiButton-startIcon::after, &&& .MuiButton-endIcon::before': {content: WORD_JOINER},
                 [`${WAITING} .MuiButton-startIcon, ${WAITING} .MuiButton-endIcon`]: {display: 'none'},
                 [`${WAITING} .MuiButton-loadingIndicator`]: {
                     display: 'inline',
                     lineHeight: 0,
-                    marginRight: `${config.gap}px`,
+                    marginRight: `${iconStart.gap}px`,
                     verticalAlign: pneIconOnCapitals(config.icon),
                     whiteSpace: 'nowrap',
                 },
@@ -211,8 +236,8 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
                     content: WORD_JOINER,
                 },
                 [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator`]: {
-                    marginLeft: `${config.gap}px`,
-                    marginRight: 0,
+                    marginLeft: `${iconEnd.gap}px`,
+                    marginRight: `-${iconEnd.out}px`,
                 },
                 [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator::before`]: {
                     content: WORD_JOINER,

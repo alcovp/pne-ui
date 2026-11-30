@@ -4,7 +4,7 @@ import {SxProps} from '@mui/material'
 export const SEARCH_UI_VALUE_HEIGHT = '32px'
 export const SEARCH_UI_VALUE_RADIUS = '4px'
 
-/** The calendar button of a date field: a 24px icon button with a 16px glyph, inside the 32px box. */
+/** The calendar button of a date field: a 24px icon button with the 18px glyph of a 32px field. */
 export const pickerToggleSx = {
     '& .MuiInputAdornment-root .MuiIconButton-root': {
         borderRadius: '4px',
@@ -14,7 +14,7 @@ export const pickerToggleSx = {
         width: '24px',
     },
     '& .MuiInputAdornment-root .MuiIconButton-root .MuiSvgIcon-root': {
-        fontSize: '16px',
+        fontSize: '18px',
     },
 }
 

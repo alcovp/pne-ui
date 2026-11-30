@@ -1,4 +1,4 @@
-import {PNE_DARK_COLORS, PNE_NEUTRAL_RAMP, type PneColorMode} from './themeColors'
+import {PNE_DARK_COLORS, PNE_NEUTRAL_RAMP, PNE_STATUS_COLORS, type PneColorMode} from './themeColors'
 
 /**
  * Modal colours by UI Kit (Claude) role (Modal): the window on its ring and shadow, the title, the
@@ -16,7 +16,12 @@ export type PneModalPalette = {
     subtitle: string
     /** The text of the body. */
     text: string
+    /** The sign of an action window by its tone: the circle and the glyph in it (UI Kit status bg and icon). */
+    action: Record<'info' | 'warning' | 'danger', {fill: string; sign: string}>
 }
+
+// UI Kit Blue, the tone of information: it does not follow the skin.
+const INFO = {100: '#EBF3FF', 300: '#B3D4FF', 600: '#026FD7', 900: '#003670'} as const
 
 const createLight = (): PneModalPalette => {
     const n = PNE_NEUTRAL_RAMP
@@ -28,6 +33,11 @@ const createLight = (): PneModalPalette => {
         title: n[900],
         subtitle: n[700],
         text: n[900],
+        action: {
+            info: {fill: INFO[100], sign: INFO[600]},
+            warning: {fill: PNE_STATUS_COLORS.warning[100], sign: PNE_STATUS_COLORS.warning[600]},
+            danger: {fill: PNE_STATUS_COLORS.error[100], sign: PNE_STATUS_COLORS.error[600]},
+        },
     }
 }
 
@@ -41,6 +51,11 @@ const createDark = (): PneModalPalette => {
         title: d.textPrimary,
         subtitle: d.textSecondary,
         text: d.textPrimary,
+        action: {
+            info: {fill: INFO[900], sign: INFO[300]},
+            warning: {fill: PNE_STATUS_COLORS.warning[900], sign: PNE_STATUS_COLORS.warning[300]},
+            danger: {fill: PNE_STATUS_COLORS.error[900], sign: PNE_STATUS_COLORS.error[300]},
+        },
     }
 }
 

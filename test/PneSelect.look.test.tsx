@@ -87,12 +87,12 @@ describe('PneSelect (UI Kit look)', () => {
     })
 
     it.each([
-        ['small', '24px', '5px', '24px'],
-        ['medium', '32px', '9px', '34px'],
-        ['large', '40px', '13px', '38px'],
+        ['small', '24px', '4px', '24px', '16px'],
+        ['medium', '32px', '7px', '34px', '18px'],
+        ['large', '40px', '8px', '38px', '24px'],
     ] as const)(
-        'makes the %s box %s high with the chevron in the middle of its icon button',
-        (size, height, right, reserve) => {
+        'makes the %s box %s high with the chevron in the middle of its icon slot',
+        (size, height, right, reserve, glyph) => {
             const {root} = renderSelect({size})
             const sized = `&[data-pne-size="${size}"]`
 
@@ -100,6 +100,10 @@ describe('PneSelect (UI Kit look)', () => {
             expect(ruleValue(root, `${sized} .MuiInputBase-root`, 'min-height')).toBe(height)
             expect(ruleValue(root, `${sized} .MuiSelect-icon.PneSelect-chevron`, 'right')).toBe(right)
             expect(ruleValue(root, `${sized} .MuiSelect-select.MuiInputBase-input`, 'padding-right')).toBe(reserve)
+            // The chevron is the icon of the field (UI Kit Icon slot inputs): 16 · 18 · 24.
+            const chevronRule =
+                size === 'medium' ? '& .MuiSelect-icon.PneSelect-chevron' : `${sized} .MuiSelect-icon.PneSelect-chevron`
+            expect(ruleValue(root, chevronRule, 'font-size')).toBe(glyph)
         },
     )
 
@@ -113,13 +117,13 @@ describe('PneSelect (UI Kit look)', () => {
         expect(empty.root.hasAttribute('data-pne-filled')).toBe(false)
     })
 
-    it('draws the 14px UI Kit chevron in the colour of the value', () => {
+    it('draws the UI Kit chevron in the colour of the value', () => {
         const {root} = renderSelect()
         const icon = root.querySelector('.MuiSelect-icon')!
 
         expect(icon.getAttribute('data-testid')).toBe('PneChevronDownIcon')
         expect(icon.classList.contains('PneSelect-chevron')).toBe(true)
-        expect(ruleValue(root, '& .MuiSelect-icon.PneSelect-chevron', 'font-size')).toBe('14px')
+        expect(ruleValue(root, '& .MuiSelect-icon.PneSelect-chevron', 'font-size')).toBe('18px')
         expect(ruleValue(root, '& .MuiSelect-icon', 'color')).toBe('#2C3136')
         expect(ruleValue(root, '& .MuiSelect-icon.Mui-disabled', 'color')).toBe('#B2B8BF')
     })

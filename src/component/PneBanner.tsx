@@ -6,6 +6,7 @@ import {resolvePneSemanticPalette} from '../createTheme'
 import type {PneToastTone} from '../toastPalette'
 import {PneCloseIcon} from './dropdown/dropdownLook'
 import {pneIconActionSx} from './iconActionLook'
+import {PneToneGlyph} from './internal/toneGlyphs'
 
 export type PneBannerTone = PneToastTone
 
@@ -36,24 +37,6 @@ export type PneBannerProps = Omit<BoxProps<'div'>, 'children' | 'title'> & {
     closeLabel?: string
     /** The sign of the tone on the left; `false` hides it. */
     icon?: boolean
-}
-
-// UI Kit IcStatusInfo, IcActionApprove, IcStatusWarning and IcStatusBlock.
-const TONE_GLYPH: Record<PneBannerTone, React.ReactNode> = {
-    info: (
-        <>
-            <circle cx={12} cy={12} r={9} />
-            <path d='M11 11h1v6M12 7.6v.2' />
-        </>
-    ),
-    success: <path d='M5 14l3.5 3.5L19 6.5' />,
-    warning: <path d='M12 4.5 3.5 19h17L12 4.5ZM12 10v4.5M12 17v.2' />,
-    error: (
-        <>
-            <circle cx={12} cy={12} r={9} />
-            <path d='M6 6l12 12' />
-        </>
-    ),
 }
 
 const bannerSx: SxProps<Theme> = theme => {
@@ -157,20 +140,7 @@ const PneBanner = function PneBanner({
             ref={ref}
             sx={[bannerSx, ...(Array.isArray(sx) ? sx : [sx])] as SxProps<Theme>}
         >
-            {icon ? (
-                <svg
-                    aria-hidden='true'
-                    data-pne-banner-sign='true'
-                    fill='none'
-                    stroke='currentColor'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={1.5}
-                    viewBox='0 0 24 24'
-                >
-                    {TONE_GLYPH[tone]}
-                </svg>
-            ) : null}
+            {icon ? <PneToneGlyph data-pne-banner-sign='true' name={tone} /> : null}
             <div data-pne-banner-content='true'>
                 {hasTitle ? <div data-pne-banner-title='true'>{title}</div> : null}
                 {/* A block: the text may hold paragraphs or a progress bar of the consumer. */}

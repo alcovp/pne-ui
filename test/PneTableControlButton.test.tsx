@@ -48,7 +48,7 @@ describe('PneTableControlButton', () => {
         expect(button.querySelector('svg')).toBeNull()
     })
 
-    it('draws a menu trigger with a 14px chevron and the colour of a value for the main action', () => {
+    it('draws a menu trigger with a 16px chevron and the colour of a value for the main action', () => {
         render(
             <PneTableControlButton aria-haspopup='menu' emphasis='strong' menu>
                 Actions
@@ -56,9 +56,10 @@ describe('PneTableControlButton', () => {
         )
 
         const chevron = screen.getByRole('button', {name: 'Actions'}).querySelector('svg') as SVGElement
-        expect(window.getComputedStyle(chevron).fontSize).toBe('14px')
+        expect(window.getComputedStyle(chevron).fontSize).toBe('16px')
         expect(style('Actions').color).toBe('rgb(44, 49, 54)')
-        expect(style('Actions').paddingRight).toBe('6px')
+        // The chevron reaches 4px into the padding, as the end icon of a small button.
+        expect(style('Actions').paddingRight).toBe('4px')
     })
 
     it('fades the label of a disabled button whatever its emphasis', () => {

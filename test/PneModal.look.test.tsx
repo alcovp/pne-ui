@@ -1,6 +1,6 @@
 import {Button} from '@mui/material'
 import * as React from 'react'
-import {act, cleanup, render, screen} from '@testing-library/react'
+import {cleanup, render, screen} from '@testing-library/react'
 
 import {PneModal, PneModalActions, PneThemeProvider, type Skin} from '../src'
 
@@ -120,38 +120,46 @@ describe('PneModal (UI Kit look)', () => {
         expect(style(footer!).borderTopColor).toBe('rgba(0, 0, 0, 0)')
     })
 
-    it('draws no hairlines around a body of one row, and brings them back when the body grows', () => {
-        const observers: Array<() => void> = []
-        const original = window.ResizeObserver
-        window.ResizeObserver = class {
-            constructor(private readonly callback: () => void) {
-                observers.push(callback)
-            }
-            observe() {
-                this.callback()
-            }
-            unobserve() {
-                /* nothing is kept */
-            }
-            disconnect() {
-                /* nothing is kept */
-            }
-        } as unknown as typeof ResizeObserver
-        let bodyHeight = 35
-        Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {configurable: true, get: () => bodyHeight})
+    it('draws an action window: the cross alone, the sign of the tone, the title and the text centred, no lines', () => {
+        const {dialog, header, body, footer} = renderModal(
+            {subtitle: undefined, title: 'Reset the key', tone: 'danger', variant: 'action'},
+            'The partner will need a new key.',
+        )
+        const sign = body!.querySelector<HTMLElement>('[data-pne-modal-sign]')!
+        const title = screen.getByRole('heading', {name: 'Reset the key'})
 
-        try {
-            const {dialog} = renderModal()
-            // A line of text and the paddings of the body.
-            expect(dialog.getAttribute('data-pne-modal-lines')).toBe('none')
+        expect(dialog.getAttribute('data-pne-modal-variant')).toBe('action')
+        expect(dialog.getAttribute('data-pne-modal-lines')).toBe('none')
+        // The title stands in the body and still names the window.
+        expect(screen.getByRole('dialog', {name: 'Reset the key'})).toBe(dialog)
+        expect(header.contains(title)).toBe(false)
+        expect(body!.contains(title)).toBe(true)
+        expect(header.querySelectorAll('button')).toHaveLength(1)
+        // jsdom keeps the expression with odd spaces in it.
+        expect(style(dialog).width.replace(/[\s*]/g, '')).toBe('min(480px,calc(100vw-32px))')
+        expect(style(body!).textAlign).toBe('center')
+        expect(style(body!).paddingTop).toBe('24px')
+        expect(style(footer!).paddingTop).toBe('64px')
+        expect(style(sign).width).toBe('56px')
+        expect(style(sign).borderRadius).toBe('50%')
+        expect(style(sign).backgroundColor).toBe('rgb(255, 238, 237)')
+        expect(style(sign).color).toBe('rgb(204, 37, 56)')
+        expect(style(body!.querySelector('[data-pne-modal-sign] + div > div')!).fontSize).toBe('12px')
+    })
 
-            bodyHeight = 120
-            act(() => observers.forEach(notify => notify()))
-            expect(dialog.hasAttribute('data-pne-modal-lines')).toBe(false)
-        } finally {
-            delete (HTMLElement.prototype as {scrollHeight?: number}).scrollHeight
-            window.ResizeObserver = original
-        }
+    it('puts the glyph of the page into the circle and colours the sign of the other tones', () => {
+        renderModal({icon: <svg data-testid='bin' />, subtitle: undefined, tone: 'info', variant: 'action'})
+        const sign = document.querySelector<HTMLElement>('[data-pne-modal-sign]')!
+
+        expect(sign.querySelector('[data-testid="bin"]')).not.toBeNull()
+        expect(style(sign).backgroundColor).toBe('rgb(235, 243, 255)')
+        expect(style(sign).color).toBe('rgb(2, 111, 215)')
+    })
+
+    it('draws the hairlines around a body of one row too: a window with content has both lines', () => {
+        const {dialog} = renderModal()
+
+        expect(dialog.hasAttribute('data-pne-modal-lines')).toBe(false)
     })
 
     it('marks a body with no buttons under it, whose lower edge is the padding of the window', () => {

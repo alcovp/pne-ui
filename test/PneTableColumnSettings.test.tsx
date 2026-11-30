@@ -315,7 +315,7 @@ describe('PneTableColumnSettingsDialog look', () => {
         // UI Kit Icon action sm with the six dots of the drag handle.
         expect(ruleValue(grip, '&', 'width')).toBe('24px')
         expect(ruleValue(grip, '&', 'height')).toBe('24px')
-        expect(ruleValue(grip, '& .MuiSvgIcon-root', 'font-size')).toBe('14px')
+        expect(ruleValue(grip, '& .MuiSvgIcon-root', 'font-size')).toBe('16px')
         expect(grip.querySelectorAll('svg circle')).toHaveLength(6)
     })
 

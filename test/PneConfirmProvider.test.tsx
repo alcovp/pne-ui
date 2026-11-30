@@ -24,6 +24,51 @@ const ConfirmTrigger = ({onResult, options}: {onResult: (accepted: boolean) => v
 }
 
 describe('PneConfirmProvider', () => {
+    it.each([
+        ['an ordinary confirmation', {}, 'warning', 'M12 4.5'],
+        ['a destructive one', {danger: true}, 'danger', 'M12 4.5'],
+        ['an acknowledgement', {showCancel: false}, 'info', 'M11 11'],
+        ['an explicit tone', {tone: 'info'}, 'info', 'M11 11'],
+    ] as const)('shows %s as an action window of its tone', async (_case, options, tone, glyph) => {
+        render(
+            <PneConfirmProvider>
+                <ConfirmTrigger onResult={jest.fn()} options={options as PneConfirmOptions} />
+            </PneConfirmProvider>,
+        )
+
+        fireEvent.click(screen.getByRole('button', {name: 'Open confirm'}))
+
+        const dialog = await screen.findByRole('dialog', {name: 'Confirm action'})
+        expect(dialog.getAttribute('data-pne-modal-variant')).toBe('action')
+        expect(dialog.getAttribute('data-pne-modal-tone')).toBe(tone)
+        expect(dialog.querySelector('[data-pne-modal-sign] path')?.getAttribute('d')).toMatch(new RegExp(`^${glyph}`))
+    })
+
+    it('shows the bin for a removal only', async () => {
+        const Trigger = ({kind}: {kind: 'confirmDelete' | 'confirmDestructive'}) => {
+            const api = usePneConfirm()
+            return <button onClick={() => void api[kind]()}>{kind}</button>
+        }
+        render(
+            <PneConfirmProvider>
+                <Trigger kind='confirmDelete' />
+                <Trigger kind='confirmDestructive' />
+            </PneConfirmProvider>,
+        )
+
+        fireEvent.click(screen.getByRole('button', {name: 'confirmDelete'}))
+        const removal = await screen.findByRole('dialog')
+        expect(removal.getAttribute('data-pne-modal-tone')).toBe('danger')
+        expect(removal.querySelector('[data-pne-modal-sign] path')?.getAttribute('d')).toMatch(/^M4\.5 7h15/)
+        fireEvent.click(autoTestNode('alert.button.cancel'))
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+        fireEvent.click(screen.getByRole('button', {name: 'confirmDestructive'}))
+        const destructive = await screen.findByRole('dialog')
+        expect(destructive.getAttribute('data-pne-modal-tone')).toBe('danger')
+        expect(destructive.querySelector('[data-pne-modal-sign] path')?.getAttribute('d')).toMatch(/^M12 4\.5/)
+    })
+
     it('renders the supported confirm anchors in the modal portal', async () => {
         const {container} = render(
             <PneConfirmProvider>
@@ -71,7 +116,7 @@ describe('PneConfirmProvider', () => {
     it.each([
         ['omitted', undefined],
         ['empty', {message: ''}],
-    ] as const)('omits the modal body when the message is %s', async (_case, options) => {
+    ] as const)('shows only the sign and the title when the message is %s', async (_case, options) => {
         render(
             <PneConfirmProvider>
                 <ConfirmTrigger onResult={jest.fn()} options={options} />
@@ -82,7 +127,10 @@ describe('PneConfirmProvider', () => {
 
         expect(await screen.findByRole('dialog', {name: 'Confirm action'})).toBeTruthy()
         expect(document.querySelector("[data-autotest='alert.message']")).toBeNull()
-        expect(document.querySelector("[data-pne-modal-body='true']")).toBeNull()
+        // An action window: the body holds the sign and the title, with no text under it.
+        const body = document.querySelector("[data-pne-modal-body='true']")!
+        expect(body.querySelector('[data-pne-modal-sign]')).not.toBeNull()
+        expect(body.textContent).toBe('Confirm action')
         expect(autoTestNode('alert.button.cancel').textContent).toBe('Cancel')
         expect(autoTestNode('alert.button.submit').textContent).toBe('Yes')
     })

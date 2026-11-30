@@ -163,13 +163,15 @@ describe('MUI Button under the pne-ui theme', () => {
         },
     )
 
+    // UI Kit Icon slot Left and Right: the glyph reaches into the padding (`out`) and stands `apart` from the
+    // label; with the flex gap of the button that is a margin of `apart - gap`.
     it.each([
-        {gap: '4px', icon: '14px', pull: '-2px', size: 'small'},
-        {gap: '4px', icon: '16px', pull: '-2px', size: 'medium'},
-        {gap: '8px', icon: '18px', pull: '0px', size: 'large'},
+        {gap: '4px', icon: '16px', size: 'small', startOut: '-4px', startNear: '0px', endNear: '0px', endOut: '-4px'},
+        {gap: '4px', icon: '18px', size: 'medium', startOut: '-4px', startNear: '2px', endNear: '2px', endOut: '-4px'},
+        {gap: '8px', icon: '24px', size: 'large', startOut: '-8px', startNear: '-1px', endNear: '-2px', endOut: '-7px'},
     ] as const)(
-        'sizes a $size icon to the UI Kit glyph and sets it $gap from the label, pulled by $pull',
-        ({gap, icon, pull, size}) => {
+        'sizes a $size icon to the UI Kit glyph $icon and sets it into the padding by $startOut',
+        ({gap, icon, size, startOut, startNear, endNear, endOut}) => {
             renderWithSkin(
                 <Button
                     size={size}
@@ -183,9 +185,13 @@ describe('MUI Button under the pne-ui theme', () => {
             const button = screen.getByRole('button', {name: 'Button'})
             expectComputedStyle(button, {gap})
             expectComputedStyle(screen.getByTestId('start-icon'), {height: icon, width: icon})
-            // jsdom ignores selector specificity, so the pull is read from the button's own rules.
-            expect(ruleValue(button, '.MuiButton-startIcon', 'margin-right')).toBe(pull)
-            expect(ruleValue(button, '.MuiButton-endIcon', 'margin-left')).toBe(pull)
+            // jsdom ignores selector specificity, so the margins are read from the button's own rules.
+            expect(ruleValue(button, '.MuiButton-startIcon', 'margin-left')).toBe(startOut)
+            expect(ruleValue(button, '.MuiButton-startIcon', 'margin-right')).toBe(startNear)
+            expect(ruleValue(button, '.MuiButton-endIcon', 'margin-left')).toBe(endNear)
+            expect(ruleValue(button, '.MuiButton-endIcon', 'margin-right')).toBe(endOut)
+            // A glyph taller than the line gives the overflow back: the large button stays 40px.
+            expect(ruleValue(button, '.MuiButton-endIcon', 'margin-top')).toBe(size === 'large' ? '-2px' : '0px')
         },
     )
 
@@ -426,7 +432,7 @@ describe('MUI Button under the pne-ui theme', () => {
                 '.MuiButton-loading:not(.MuiButton-loadingPositionCenter).MuiButton-loadingIndicator',
                 'font-size',
             ),
-        ).toBe('16px')
+        ).toBe('18px')
         expect(indicator).not.toBeNull()
         expectComputedStyle(button, {'background-color': 'rgb(2, 111, 215)', color: 'rgb(255, 255, 255)'})
     })

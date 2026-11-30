@@ -3,7 +3,6 @@ import {IconButton, IconButtonProps} from '@mui/material'
 import PneTooltip from '../PneTooltip'
 import type {SxProps, Theme} from '@mui/material/styles'
 import {pneIconActionSx} from '../iconActionLook'
-import {PNE_TABLE_ROW_ACTION_ICON, pneTableRowActionGlyph} from '../../iconButtonLook'
 import {PNE_STATUS_COLORS} from '../../themeColors'
 
 export type PneTableActionTone = 'neutral' | 'danger'
@@ -13,12 +12,6 @@ export type PneTableActionProps = Omit<IconButtonProps, 'color' | 'edge' | 'size
     tone?: PneTableActionTone
     /** Hint shown on hover and keyboard focus, also over a disabled action. */
     tooltip?: React.ReactNode
-}
-
-// The action of a row draws a 16px glyph in its 24px box, whatever size the icon asked for.
-const rowActionGlyphSx: SxProps<Theme> = {
-    ...pneTableRowActionGlyph,
-    '& .MuiSvgIcon-root': {fontSize: `${PNE_TABLE_ROW_ACTION_ICON}px`},
 }
 
 // UI Kit Icon action, tone danger: the same grey at rest, the error text colour under the pointer.
@@ -32,7 +25,7 @@ const dangerSx: SxProps<Theme> = theme => {
 
 /**
  * One action of a row inside `PneTableActionsCell` (UI Kit Icon action sm): a 24px button with a
- * 14px icon and no background; the pointer colours only the icon. The icon is the child, as with
+ * 16px icon and no background; the pointer colours only the icon. The icon is the child, as with
  * an icon button.
  */
 const PneTableAction = ({
@@ -55,7 +48,6 @@ const PneTableAction = ({
             sx={
                 [
                     pneIconActionSx('small'),
-                    rowActionGlyphSx,
                     ...(tone === 'danger' ? [dangerSx] : []),
                     ...(Array.isArray(sx) ? sx : [sx]),
                 ] as SxProps<Theme>

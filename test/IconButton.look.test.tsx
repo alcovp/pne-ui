@@ -44,21 +44,11 @@ const ruleValue = (element: HTMLElement, selector: string, property: string): st
 }
 
 describe('MUI IconButton under the pne-ui theme', () => {
-    it('draws a 16px glyph in the small button of a table row, and only there', () => {
-        const small = renderButton({size: 'small'})
-        expect(ruleValue(small.root, '.MuiTableCell-body &', '--pne-icon-size')).toBe('16px')
-        expect(ruleValue(small.root, '.MuiTableCell-body &', 'font-size')).toBe('16px')
-        small.unmount()
-
-        const medium = renderButton({size: 'medium'})
-        expect(ruleValue(medium.root, '.MuiTableCell-body &', '--pne-icon-size')).toBeUndefined()
-    })
-
     it.each([
-        {size: undefined, box: '32px', glyph: '16px'},
-        {size: 'medium', box: '32px', glyph: '16px'},
-        {size: 'small', box: '24px', glyph: '14px'},
-        {size: 'large', box: '40px', glyph: '18px'},
+        {size: undefined, box: '32px', glyph: '18px'},
+        {size: 'medium', box: '32px', glyph: '18px'},
+        {size: 'small', box: '24px', glyph: '16px'},
+        {size: 'large', box: '40px', glyph: '24px'},
     ] as const)('is the UI Kit icon action of size $size: a $box box whatever the glyph', ({size, box, glyph}) => {
         const {root} = renderButton({size})
 
@@ -143,8 +133,8 @@ describe('MUI IconButton under the pne-ui theme', () => {
     })
 
     it('pulls a button at an edge out by the air around its glyph', () => {
-        expect(ruleValue(renderButton({edge: 'end'}).root, '&', 'margin-right')).toBe('-8px')
-        expect(ruleValue(renderButton({edge: 'start', size: 'small'}).root, '&', 'margin-left')).toBe('-5px')
+        expect(ruleValue(renderButton({edge: 'end'}).root, '&', 'margin-right')).toBe('-7px')
+        expect(ruleValue(renderButton({edge: 'start', size: 'small'}).root, '&', 'margin-left')).toBe('-4px')
     })
 
     it('lets the size a page set by `sx` or `styled` win', () => {
@@ -191,6 +181,6 @@ describe('MUI IconButton under the pne-ui theme', () => {
         for (const property of ['width', 'height', 'border-radius', 'background-color']) {
             expect(ruleValue(bare, '&', property)).toBe(ruleValue(themed, '&', property))
         }
-        expect(ruleValue(bare, '& .MuiSvgIcon-root', 'font-size')).toBe('14px')
+        expect(ruleValue(bare, '& .MuiSvgIcon-root', 'font-size')).toBe('16px')
     })
 })

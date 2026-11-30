@@ -7,7 +7,13 @@ import type {PneCheckboxStateColors} from '../../checkboxPalette'
 import {PNE_CHIP_REMOVE_CLASS} from '../../chipLook'
 import {resolvePneSemanticPalette} from '../../createTheme'
 import type {PneDropdownPalette} from '../../dropdownPalette'
-import {PNE_FIELD_SIZE, PNE_FIELD_SIZES, PNE_LIST_MAX_ROWS, type PneFieldSize} from '../fieldSize'
+import {
+    PNE_FIELD_DEFAULT_SIZE,
+    PNE_FIELD_SIZE,
+    PNE_FIELD_SIZES,
+    PNE_LIST_MAX_ROWS,
+    type PneFieldSize,
+} from '../fieldSize'
 
 const ChevronDownSvg = createSvgIcon(
     <path
@@ -71,8 +77,9 @@ const spinnerRotation = keyframes({
     to: {transform: 'rotate(360deg)'},
 })
 
-// The glyphs of a list stop at 16px: the large list keeps the icons of the medium one.
-const listIcon = (size: PneFieldSize): number => Math.min(PNE_FIELD_SIZE[size].icon, 16)
+// The glyphs of a list (UI Kit Dropdown/Option): 14 · 16 · 16, smaller than the icons of the field.
+const LIST_ICON: Record<PneFieldSize, number> = {small: 14, medium: 16, large: 16}
+const listIcon = (size: PneFieldSize): number => LIST_ICON[size]
 
 // The panel shows eight rows, then scrolls; 4px of its inset stand above and below them.
 const listMaxHeight = (size: PneFieldSize): string => `${PNE_FIELD_SIZE[size].height * PNE_LIST_MAX_ROWS + 8}px`
@@ -177,24 +184,30 @@ export const withPneDropdownMenuLook = (
 }
 
 /**
- * The colour of the select field's chevron, and the size of the UI Kit one: 14px; the field look
- * puts it in the middle of the icon button of its size.
+ * The colour of the select field's chevron, and its size: the icon of the field (16 · 18 · 24, UI Kit
+ * Icon slot inputs); the field look puts it in the middle of the icon slot of its size.
  */
 export const pneSelectIconSx: SxProps<Theme> = theme => {
     const dropdown = resolvePneSemanticPalette(theme).dropdown
-    return {
+    const rules: Rules = {
         '& .MuiSelect-icon': {
             color: dropdown.chevron.default,
         },
         '& .MuiSelect-icon.Mui-disabled': {
             color: dropdown.chevron.disabled,
         },
-        '& .MuiSelect-icon.PneSelect-chevron': {
-            fontSize: '14px',
-            // MUI centres its own 24px icon; this one is smaller.
-            top: 'calc(50% - 7px)',
-        },
     }
+    for (const size of PNE_FIELD_SIZES) {
+        const icon = PNE_FIELD_SIZE[size].icon
+        // A root without a size takes the default one.
+        const root = size === PNE_FIELD_DEFAULT_SIZE ? '&' : `&[data-pne-size="${size}"]`
+        rules[`${root} .MuiSelect-icon.PneSelect-chevron`] = {
+            fontSize: `${icon}px`,
+            // MUI centres its own 24px icon; this one has its own size.
+            top: `calc(50% - ${icon / 2}px)`,
+        }
+    }
+    return rules
 }
 
 // The 16px box of PneCheckbox (small) as an image, in the colours of one checkbox state.
@@ -357,8 +370,8 @@ const paperSizeRules = (size: PneFieldSize): Rules => {
 }
 
 /**
- * The field side of an autocomplete, set on its root: the UI Kit chevron and clear cross at 14px in
- * the colour of the value (`PneAutocomplete-icon` marks ours, so a consumer's icon keeps its size),
+ * The field side of an autocomplete, set on its root: the UI Kit chevron and clear cross at the icon size
+ * of the field (16 · 18 · 24) in the colour of the value (`PneAutocomplete-icon` marks ours, so a consumer's icon keeps its size),
  * the picked values as UI Kit badges (tone surface: radius 4, white with a Neutral/200 ring, a thin
  * remove cross) and the loading spinner in the brand colour that reads on the page. `data-pne-size`
  * on the root picks the geometry of the UI Kit field: the text paddings, the icon buttons at the end
@@ -382,9 +395,6 @@ export const pneAutocompleteFieldSx: SxProps<Theme> = theme => {
         '& .MuiAutocomplete-endAdornment .MuiIconButton-root': {
             margin: 0,
             padding: 0,
-        },
-        '& .MuiAutocomplete-endAdornment .PneAutocomplete-icon': {
-            fontSize: '14px',
         },
         '& .MuiAutocomplete-tag.MuiChip-root': {
             backgroundColor: chip.fill,
@@ -451,6 +461,9 @@ const autocompleteFieldSizeRules = (size: PneFieldSize): Rules => {
         [`${root} .MuiAutocomplete-endAdornment .MuiIconButton-root`]: {
             height: `${config.iconButton}px`,
             width: `${config.iconButton}px`,
+        },
+        [`${root} .MuiAutocomplete-endAdornment .PneAutocomplete-icon`]: {
+            fontSize: `${config.icon}px`,
         },
         // A multiple field: the badges wrap with 4px between and around them.
         [`${multiple} ${box}`]: {

@@ -71,8 +71,8 @@ describe('label centring', () => {
             expect(labelOnly['&&& .MuiButton-startIcon::after, &&& .MuiButton-endIcon::before']).toEqual({
                 content: '"\\2060"',
             })
-            expect(labelOnly['&&& .MuiButton-startIcon']).toEqual({marginRight: `${config.gap - config.iconPull}px`})
-            expect(labelOnly['&&& .MuiButton-endIcon']).toEqual({marginLeft: `${config.gap - config.iconPull}px`})
+            expect(labelOnly['&&& .MuiButton-startIcon']).toEqual({marginRight: `${config.iconStart.gap}px`})
+            expect(labelOnly['&&& .MuiButton-endIcon']).toEqual({marginLeft: `${config.iconEnd.gap}px`})
             // MUI's zero-width strut is a flex item and took a whole gap before a start icon.
             expect(labelOnly['&::before']).toEqual({content: 'none'})
         },

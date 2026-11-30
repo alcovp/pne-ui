@@ -24,7 +24,7 @@ export type PneTableColumnSettingsActionProps = {
     sx?: SxProps<Theme>
 }
 
-// UI Kit Icon action sm: a 24px box with a 14px glyph and no fill.
+// UI Kit Icon action sm: a 24px box with a 16px glyph and no fill.
 const iconButtonSx = pneIconActionSx('small')
 
 /**

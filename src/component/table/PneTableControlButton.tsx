@@ -8,7 +8,7 @@ import {createTableControlTextButtonStyle} from './tableControlButtonStyle'
 
 export type PneTableControlButtonProps = Omit<ButtonBaseProps, 'children' | 'sx'> & {
     children: React.ReactNode
-    /** Adds the 14px chevron of a menu trigger after the label. */
+    /** Adds the chevron of a menu trigger after the label, the end icon of a small button. */
     menu?: boolean
     /**
      * `strong` gives an enabled button the colour of a value instead of the secondary text, for the
@@ -45,10 +45,10 @@ const PneTableControlButton = function PneTableControlButton({
                 theme => ({
                     ...createTableControlTextButtonStyle(theme),
                     flexShrink: 0,
-                    gap: `${SIZE.gap}px`,
+                    gap: `${SIZE.iconEnd.gap}px`,
                     whiteSpace: 'nowrap',
-                    // The chevron stands closer to the edge by the pull of a button icon.
-                    ...(menu ? {paddingRight: `${SIZE.paddingInline - SIZE.iconPull}px`} : {}),
+                    // The chevron reaches into the padding as the end icon of a button does.
+                    ...(menu ? {paddingRight: `${SIZE.paddingInline - SIZE.iconEnd.out}px`} : {}),
                     ...(emphasis === 'strong' ? {color: resolvePneSemanticPalette(theme).table.text} : {}),
                 }),
                 ...(Array.isArray(sx) ? sx : [sx]),

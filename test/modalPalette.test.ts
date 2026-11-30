@@ -11,6 +11,11 @@ describe('createPneModalPalette', () => {
             title: '#2C3136',
             subtitle: '#565B61',
             text: '#2C3136',
+            action: {
+                info: {fill: '#EBF3FF', sign: '#026FD7'},
+                warning: {fill: '#FEEFE4', sign: '#A65C03'},
+                danger: {fill: '#FFEEED', sign: '#CC2538'},
+            },
         })
     })
 

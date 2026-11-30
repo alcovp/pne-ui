@@ -10,7 +10,7 @@ import {PNE_DARK_COLORS, PNE_NEUTRAL_RAMP} from './themeColors'
  *
  * The box does not depend on the glyph: `size='small'` is 24px (rows, table cells), the default
  * `medium` 32px (forms, the close cross of a window), `large` 40px (in a row with 40px fields). A MUI
- * icon of the default or the `small` size inside takes 14 · 16 · 18px, the icon scale of the buttons;
+ * icon of the default or the `small` size inside takes 16 · 18 · 24px, the icon scale of the buttons;
  * an icon the page sized by `sx` keeps its size.
  *
  * | `color`                  | Look                                                              |
@@ -27,18 +27,6 @@ export type PneIconButtonLookSize = PneButtonLookSize
 
 /** A MUI icon of the default size takes its size from this property; an icon button sets it. */
 export const PNE_ICON_SIZE_VAR = '--pne-icon-size'
-
-/**
- * The glyph of an action in a table row: 16px in the 24px button. The 14px glyph of the small icon
- * action is too fine in a row of a table, where the action is the only thing to hit.
- */
-export const PNE_TABLE_ROW_ACTION_ICON = 16
-
-/** The glyph of a small icon button that stands in a body cell of a table. */
-export const pneTableRowActionGlyph: CSSObject = {
-    fontSize: `${PNE_TABLE_ROW_ACTION_ICON}px`,
-    [PNE_ICON_SIZE_VAR]: `${PNE_TABLE_ROW_ACTION_ICON}px`,
-}
 
 type IconButtonPaletteSource = Pick<PneSemanticPalette, 'button' | 'focusRing'>
 
@@ -174,7 +162,6 @@ export const createPneIconButtonOverrides = (
                     ...pneIconButtonSizeLook(size),
                     ...colorLook(theme, pne, color),
                     ...edgeLook(edge, size),
-                    ...(size === 'small' ? {'.MuiTableCell-body &': pneTableRowActionGlyph} : undefined),
                 }
                 styles.set(key, style)
             }

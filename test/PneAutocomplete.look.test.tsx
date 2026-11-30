@@ -41,13 +41,33 @@ const inTheme = (ui: React.ReactElement) => render(<PneThemeProvider skin={UI_KI
 const paperOf = () => document.querySelector<HTMLElement>('.MuiAutocomplete-paper')!
 
 describe('PneAutocomplete (UI Kit look)', () => {
-    it('draws the UI Kit chevron and clear cross at 14px in the colour of the value', () => {
+    it('draws the UI Kit chevron and clear cross at the icon size of the field in the colour of the value', () => {
         const {container} = inTheme(<PneAutocomplete label='Currency' options={CURRENCIES} value='EUR' />)
         const root = container.querySelector('.MuiAutocomplete-root')!
 
         expect(root.querySelector('.MuiAutocomplete-popupIndicator [data-testid="PneChevronDownIcon"]')).not.toBeNull()
         expect(root.querySelector('.MuiAutocomplete-clearIndicator [data-testid="PneCloseIcon"]')).not.toBeNull()
-        expect(ruleValue(root, '& .MuiAutocomplete-endAdornment .PneAutocomplete-icon', 'font-size')).toBe('14px')
+        expect(
+            ruleValue(
+                root,
+                '&&&[data-pne-size="medium"] .MuiAutocomplete-endAdornment .PneAutocomplete-icon',
+                'font-size',
+            ),
+        ).toBe('18px')
+        expect(
+            ruleValue(
+                root,
+                '&&&[data-pne-size="small"] .MuiAutocomplete-endAdornment .PneAutocomplete-icon',
+                'font-size',
+            ),
+        ).toBe('16px')
+        expect(
+            ruleValue(
+                root,
+                '&&&[data-pne-size="large"] .MuiAutocomplete-endAdornment .PneAutocomplete-icon',
+                'font-size',
+            ),
+        ).toBe('24px')
         expect(ruleValue(root, '& .MuiAutocomplete-popupIndicator, & .MuiAutocomplete-clearIndicator', 'color')).toBe(
             '#2C3136',
         )

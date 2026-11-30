@@ -5,8 +5,8 @@ import {pneIconActionLook, pneIconButtonSizeLook} from '../iconButtonLook'
 
 /**
  * UI Kit Icon action on a MUI IconButton: an icon button with no background, where hover and press
- * colour only the icon. `medium` is a 32px box with a 16px glyph (the close cross of a modal and of
- * a toast), `small` a 24px box with a 14px glyph. The icon rests in the tertiary text colour, or in
+ * colour only the icon. `medium` is a 32px box with an 18px glyph (the close cross of a modal and of
+ * a toast), `small` a 24px box with a 16px glyph (the actions of a table row). The icon rests in the tertiary text colour, or in
  * `restColor` (the tone of a toast), and takes the brand text colour under the pointer.
  *
  * The theme draws every stock IconButton with the same look functions; the components of the library

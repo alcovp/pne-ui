@@ -26,7 +26,7 @@ export const searchUIFocusRingSx = {
     outlineOffset: '1px',
 }
 
-// UI Kit Icon action md: a 32px box with a 16px glyph and no background; the icon rests in the tertiary
+// UI Kit Icon action md: a 32px box with an 18px glyph and no background; the icon rests in the tertiary
 // text colour and takes the brand text colour under the pointer or the keyboard focus. The icons take
 // the colour through `stroke: currentColor`, so dark mode follows the palette.
 export const SearchUIFiltersCriterionHeaderButton = themedStyled('button')(({theme}) => {
@@ -42,7 +42,7 @@ export const SearchUIFiltersCriterionHeaderButton = themedStyled('button')(({the
         border: 0,
         borderRadius: '4px',
         boxSizing: 'border-box',
-        padding: '8px',
+        padding: '7px',
         height: '32px',
         width: '32px',
         flexShrink: 0,
