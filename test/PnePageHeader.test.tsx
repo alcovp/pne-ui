@@ -79,6 +79,24 @@ describe('PnePageHeader', () => {
         expect(row.querySelector('h1, h2')).toBeNull()
     })
 
+    it("gives the row's locator a value when the page has one", () => {
+        const {container} = render(
+            <PnePageHeader breadcrumbs={listTrail} autoTestId='order-header' autoTestValue={123} />,
+        )
+        const row = container.querySelector('[data-pne-page-header-row="true"]') as HTMLElement
+        expect(row.getAttribute('data-autotest')).toBe('order-header')
+        expect(row.getAttribute('data-autotest-value')).toBe('123')
+    })
+
+    it("keeps the row at its height around a checkbox: the hit area reaches into the row's padding", () => {
+        render(<PnePageHeader breadcrumbs={listTrail} actions={<input type='checkbox' aria-label='Ignore gates' />} />)
+        const rules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]) as CSSStyleRule[]
+        const small = rules.find(rule => rule.selectorText?.includes('.MuiCheckbox-sizeSmall'))
+        const medium = rules.find(rule => rule.selectorText?.includes('.MuiCheckbox-sizeMedium'))
+        expect(small?.style.getPropertyValue('margin-block')).toBe('-3px')
+        expect(medium?.style.getPropertyValue('margin-block')).toBe('-5px')
+    })
+
     it('leaves out the actions row part when the page has no actions', () => {
         const {container} = render(<PnePageHeader breadcrumbs={listTrail} />)
 

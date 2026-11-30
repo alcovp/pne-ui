@@ -67,6 +67,8 @@ export type PnePageHeaderProps = {
     labels?: PnePageHeaderLabels
     /** Locator of the header's row. */
     autoTestId?: string
+    /** Value of the row's locator, e.g. the id of the order the page shows. */
+    autoTestValue?: string | number
 }
 
 /** PneBreadcrumbs' "..." button, a small IconButton, while the trail is not folded to show it. */
@@ -211,6 +213,7 @@ export const PnePageHeader = ({
     menuInset,
     labels = NO_LABELS,
     autoTestId = 'page-header',
+    autoTestValue,
 }: PnePageHeaderProps) => {
     const rootRef = React.useRef<HTMLDivElement | null>(null)
     const trailRef = React.useRef<HTMLDivElement | null>(null)
@@ -284,7 +287,7 @@ export const PnePageHeader = ({
         >
             <Box
                 data-pne-page-header-row='true'
-                {...createAutoTestAttributes(autoTestId)}
+                {...createAutoTestAttributes(autoTestId, autoTestValue)}
                 sx={{
                     alignItems: 'center',
                     boxSizing: 'border-box',
@@ -336,13 +339,20 @@ export const PnePageHeader = ({
                             justifyContent: 'flex-end',
                             minWidth: 0,
                             ml: 'auto',
+                            '&:empty': {display: 'none'},
+                            // The row is 64px around 32px controls. A checkbox or a radio keeps MUI's hit area
+                            // around its box (38px around the small one, 42px around the medium one): it reaches
+                            // into the row's padding instead of making the row taller.
+                            '& .MuiCheckbox-sizeSmall, & .MuiRadio-sizeSmall': {marginBlock: '-3px'},
+                            '& .MuiCheckbox-sizeMedium, & .MuiRadio-sizeMedium': {marginBlock: '-5px'},
                         }}
                     >
                         {actions}
                     </Stack>
                 )}
                 {notice !== undefined && notice !== null && notice !== false && (
-                    <Box sx={{flexBasis: '100%', minWidth: 0}}>{notice}</Box>
+                    // A notice that draws nothing leaves no empty row, and no row gap, behind.
+                    <Box sx={{flexBasis: '100%', minWidth: 0, '&:empty': {display: 'none'}}}>{notice}</Box>
                 )}
             </Box>
         </Box>
