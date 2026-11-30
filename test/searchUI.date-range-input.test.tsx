@@ -399,6 +399,87 @@ describe('SearchUI date-range native input Selenium contract', () => {
         ))).toBe(true)
     })
 
+    it.each([
+        [390, 1],
+        [600, 1],
+        [601, 2],
+    ])('at %ipx with a mouse the range calendar shows %i month(s)', async (width, months) => {
+        Object.defineProperty(window, 'matchMedia', {
+            configurable: true,
+            writable: true,
+            value: jest.fn().mockImplementation((query: string) => {
+                const maxWidth = /max-width:\s*([\d.]+)px/.exec(query)
+                const minWidth = /min-width:\s*([\d.]+)px/.exec(query)
+                const widthMatches = (maxWidth !== null || minWidth !== null)
+                    && (maxWidth === null || width <= Number(maxWidth[1]))
+                    && (minWidth === null || width >= Number(minWidth[1]))
+
+                return {
+                    matches: query.includes('pointer: fine') || widthMatches,
+                    media: query,
+                    onchange: null,
+                    addEventListener: jest.fn(),
+                    removeEventListener: jest.fn(),
+                    addListener: jest.fn(),
+                    removeListener: jest.fn(),
+                    dispatchEvent: jest.fn(),
+                }
+            }),
+        })
+        jest.spyOn(console, 'error').mockImplementation(() => undefined)
+        jest.spyOn(console, 'log').mockImplementation(() => undefined)
+        const onFiltersUpdate = jest.fn()
+        const {container} = render(
+            <SearchUIFilters
+                autoTestId="exact-date-width"
+                settingsContextName="exact-date-width-context"
+                possibleCriteria={[CriterionTypeEnum.DATE_RANGE]}
+                predefinedCriteria={[CriterionTypeEnum.DATE_RANGE]}
+                initialSearchConditions={{
+                    dateRangeSpec: {
+                        dateRangeSpecType: 'EXACTLY',
+                        dateFrom: new Date('2026-10-01T00:00:00.000Z'),
+                        dateTo: new Date('2026-10-02T00:00:00.000Z'),
+                    },
+                }}
+                onFiltersUpdate={onFiltersUpdate}
+                config={{
+                    ...filtersConfig,
+                    dateRange: {dateOnlyTimeZone: 'UTC'},
+                }}
+            />,
+        )
+
+        await waitFor(() => {
+            expect(onFiltersUpdate).toHaveBeenCalled()
+        })
+
+        const criterion = getDateCriterion(
+            container,
+            'exact-date-width',
+            CriterionTypeEnum.DATE_RANGE,
+        )
+
+        fireEvent.click(criterion.querySelector<HTMLButtonElement>(
+            'button[data-autotest="criterion-date-range-picker-toggle"]',
+        ) as HTMLButtonElement)
+
+        const getCalendar = () => document.body.querySelector<HTMLElement>(
+            '[role="dialog"][data-autotest="criterion-date-range-picker"]'
+            + '[data-autotest-value="exact-date-width"]',
+        )
+
+        await waitFor(() => {
+            expect(getCalendar()).not.toBeNull()
+        })
+
+        const calendar = getCalendar() as HTMLElement
+
+        // A mouse keeps the desktop popper at any width: only the number of months follows the width.
+        expect(calendar.getAttribute('aria-modal')).not.toBe('true')
+        expect(calendar.querySelectorAll('[role="grid"]')).toHaveLength(months)
+    })
+
     it('separates exact date-time fields and their owner-scoped pickers', async () => {
         const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
         const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined)
