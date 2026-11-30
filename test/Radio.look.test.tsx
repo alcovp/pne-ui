@@ -65,7 +65,7 @@ describe('MUI Radio under the pne-ui theme', () => {
     it('takes the colours of the UI Kit checkbox by state', () => {
         const {root} = renderRadio(<Radio slotProps={label} />)
 
-        expect(ruleValue(root, '&', '--pne-radio-off-ring')).toBe('#B2B8BF')
+        expect(ruleValue(root, '&', '--pne-radio-off-ring')).toBe('#565B61')
         expect(ruleValue(root, '&', '--pne-radio-off-fill')).toBe('#F7FBFF')
         expect(ruleValue(root, '&', '--pne-radio-on')).toBe('#026FD7')
         expect(ruleValue(root, '&', '--pne-radio-on-edge')).toBe('currentColor')
@@ -77,7 +77,7 @@ describe('MUI Radio under the pne-ui theme', () => {
         expect(ruleValue(root, `${INTERACTIVE}:hover`, 'background-color')).toBe('transparent')
         expect(ruleValue(root, `${INTERACTIVE}:active`, '--pne-radio-off-fill')).toBe('#EBF3FF')
         expect(ruleValue(root, '&[data-pne-state="pressed"]', '--pne-radio-on')).toBe('#004B96')
-        expect(ruleValue(root, '&.Mui-disabled', '--pne-radio-off-ring')).toBe('#E2E9F0')
+        expect(ruleValue(root, '&.Mui-disabled', '--pne-radio-off-ring')).toBe('#B2B8BF')
         expect(ruleValue(root, '&.Mui-disabled', '--pne-radio-on')).toBe('#B2B8BF')
         expect(ruleValue(root, '& .PneRadio-ring', 'fill')).toBe('var(--pne-radio-off-fill)')
         expect(ruleValue(root, '& .PneRadio-thick', 'fill')).toBe('var(--pne-radio-centre)')

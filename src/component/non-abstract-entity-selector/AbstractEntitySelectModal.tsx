@@ -106,7 +106,7 @@ export const AbstractEntitySelectModal = <T extends AbstractEntitySelectorProp>(
             actions={
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={onClose}>
+                        <Button size='medium' variant='soft' onClick={onClose}>
                             {t('cancel')}
                         </Button>
                     }

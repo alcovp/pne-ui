@@ -142,7 +142,7 @@ export const pneFieldBoxSx: SxProps<Theme> = theme => {
             },
         },
         [`& ${FILLED}${HOVER}, &[data-pne-state="hover"] ${FILLED}`]: stateColors(field.fill.hover),
-        [`&[data-pne-filled] ${FILLED}`]: {'--pne-field-ring': field.fill.active.ring},
+        [`&[data-pne-filled] ${FILLED}`]: stateColors(field.fill.active),
         [`& ${FILLED}.Mui-focused, &[data-pne-state="focus"] ${FILLED}`]: stateColors(field.fill.focus),
         [`& ${FILLED}.Mui-error`]: stateColors(field.fill.error),
         [`& ${FILLED}.Mui-disabled`]: stateColors(field.fill.disabled),
@@ -154,9 +154,13 @@ export const pneFieldBoxSx: SxProps<Theme> = theme => {
             // MUI hides the placeholder under a label that floats in the box; this label stands over it.
             opacity: '1 !important',
         },
-        [`& ${OUTLINED} .MuiInputBase-input.Mui-disabled, & ${FILLED} .MuiInputBase-input.Mui-disabled`]: {
+        [`& ${FILLED} .MuiInputBase-input.Mui-disabled`]: {
             color: field.text.disabled,
             WebkitTextFillColor: field.text.disabled,
+        },
+        [`& ${OUTLINED} .MuiInputBase-input.Mui-disabled`]: {
+            color: field.text.outlinedDisabled,
+            WebkitTextFillColor: field.text.outlinedDisabled,
         },
         // A label inside the box (UI Kit Mark): an adornment that reads as the value does.
         '& .MuiInputAdornment-root, & .MuiInputAdornment-root .MuiTypography-root': {
@@ -194,7 +198,24 @@ export const pneFieldCaptionRules = (field: PneFieldPalette): Rules => ({
     '& > .MuiInputLabel-root.Mui-disabled': {
         color: field.text.disabled,
     },
+    '& > .MuiInputLabel-root .MuiFormLabel-asterisk': pneRequiredMarkStyle(field),
     '& .MuiFormHelperText-root': pneHelperTextStyle(field, '4px'),
+})
+
+/**
+ * The mark of a required field: a red `*` right after the label. MUI puts a thin space before the
+ * star, so the element's own text is folded and the star is drawn again without it.
+ */
+export const pneRequiredMarkStyle = (field: PneFieldPalette): SystemStyleObject<Theme> => ({
+    color: field.helper.error,
+    fontSize: 0,
+    // A box without a font still has a line: left at 16px it would make the line of the label higher.
+    lineHeight: 0,
+    '&::after': {
+        content: '"*"',
+        fontSize: '12px',
+        lineHeight: '16px',
+    },
 })
 
 /**

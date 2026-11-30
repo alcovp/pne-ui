@@ -34,7 +34,7 @@ const mainHeaderCellSx: SxProps<Theme> = {
     },
 }
 
-// UI Kit Cell/Header-island: a 24px strip on the sunken fill with 12/16 Medium text and no line
+// UI Kit Cell/Header-island: a 32px strip on the sunken fill with 12/16 Medium text and no line
 // under it; the ends of the strip are rounded by 4px.
 const islandHeaderCellSx: SxProps<Theme> = theme => {
     const island = resolvePneSemanticPalette(theme).table.header.island
@@ -47,7 +47,7 @@ const islandHeaderCellSx: SxProps<Theme> = theme => {
         fontStyle: 'normal',
         fontWeight: 500,
         lineHeight: '16px',
-        padding: '4px 12px',
+        padding: '8px 12px',
         // A sort label is an inline box: on the baseline it makes the 16px line a little higher.
         '& .MuiTableSortLabel-root': {verticalAlign: 'top'},
         '&:first-of-type': {borderBottomLeftRadius: '4px', borderTopLeftRadius: '4px'},

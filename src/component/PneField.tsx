@@ -6,7 +6,7 @@ import {FormControl, FormHelperText, FormLabel} from '@mui/material'
 import type {SxProps, Theme} from '@mui/material/styles'
 import * as React from 'react'
 import {resolvePneSemanticPalette} from '../createTheme'
-import {pneHelperTextStyle} from './fieldLook'
+import {pneHelperTextStyle, pneRequiredMarkStyle} from './fieldLook'
 import {
     mergeAriaIds,
     PneFieldContext,
@@ -231,9 +231,7 @@ const fieldLabelSx: SxProps<Theme> = theme => {
         '&.Mui-disabled': {
             color: field.text.disabled,
         },
-        '& .MuiFormLabel-asterisk': {
-            color: 'error.main',
-        },
+        '& .MuiFormLabel-asterisk': pneRequiredMarkStyle(field),
     }
 }
 

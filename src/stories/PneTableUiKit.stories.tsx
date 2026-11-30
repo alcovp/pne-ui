@@ -200,8 +200,8 @@ export const IslandHeader: Story = {
         }
         headers.forEach(header => {
             // The collapsed line over the first body row adds half a pixel to the strip.
-            if (Math.abs(header.getBoundingClientRect().height - 24) > 0.5) {
-                throw new Error(`An island header must be a 24px strip, got ${header.getBoundingClientRect().height}px`)
+            if (Math.abs(header.getBoundingClientRect().height - 32) > 0.5) {
+                throw new Error(`An island header must be a 32px strip, got ${header.getBoundingClientRect().height}px`)
             }
         })
     },

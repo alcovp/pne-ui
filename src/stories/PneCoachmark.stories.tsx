@@ -72,12 +72,12 @@ const CoachmarkHarness = ({
 const InvitationActions = ({close}: {close: () => void}) => (
     <PneModalActions
         leading={
-            <Button size='large' variant='text' onClick={close}>
+            <Button size='large' variant='soft' onClick={close}>
                 Do not offer again
             </Button>
         }
         secondary={
-            <Button size='large' variant='outlined' onClick={close}>
+            <Button size='large' variant='soft' onClick={close}>
                 Not now
             </Button>
         }
@@ -92,12 +92,12 @@ const InvitationActions = ({close}: {close: () => void}) => (
 const WizardActions = ({close}: {close: () => void}) => (
     <PneModalActions
         leading={
-            <Button size='large' variant='text' onClick={close}>
+            <Button size='large' variant='soft' onClick={close}>
                 Continue later
             </Button>
         }
         secondary={
-            <Button size='large' variant='outlined'>
+            <Button size='large' variant='soft'>
                 Back
             </Button>
         }

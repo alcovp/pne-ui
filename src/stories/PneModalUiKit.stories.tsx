@@ -89,7 +89,7 @@ export const Sheets: Story = {
                     actions={
                         <PneModalActions
                             leading={
-                                <Button onClick={noop} variant='text' size='medium'>
+                                <Button color='error' onClick={noop} variant='text' size='medium'>
                                     Reset
                                 </Button>
                             }
@@ -99,7 +99,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Cancel
                                 </Button>
                             }
@@ -120,7 +120,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Отмена
                                 </Button>
                             }
@@ -140,7 +140,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Отмена
                                 </Button>
                             }
@@ -155,7 +155,7 @@ export const Sheets: Story = {
                     actions={
                         <PneModalActions
                             leading={
-                                <Button onClick={noop} variant='text' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Отмена
                                 </Button>
                             }
@@ -165,7 +165,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Назад
                                 </Button>
                             }
@@ -188,7 +188,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Cancel
                                 </Button>
                             }
@@ -210,7 +210,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button disabled onClick={noop} variant='outlined' size='medium'>
+                                <Button disabled onClick={noop} variant='soft' size='medium'>
                                     Cancel
                                 </Button>
                             }
@@ -231,7 +231,7 @@ export const Sheets: Story = {
                                 </Button>
                             }
                             secondary={
-                                <Button onClick={noop} variant='outlined' size='medium'>
+                                <Button onClick={noop} variant='soft' size='medium'>
                                     Cancel
                                 </Button>
                             }

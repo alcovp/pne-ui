@@ -319,7 +319,7 @@ describe('PneTable island header', () => {
             </PneThemeProvider>,
         )
 
-    it('draws a 24px strip on the sunken fill with 12/16 Medium text and no line under it', () => {
+    it('draws a 32px strip on the sunken fill with 12/16 Medium text and no line under it', () => {
         const {container} = renderWithHeader('island')
         const cell = container.querySelector('thead th')!
 
@@ -327,7 +327,7 @@ describe('PneTable island header', () => {
         expect(ruleValue(cell, '&', 'font-size')).toBe('12px')
         expect(ruleValue(cell, '&', 'line-height')).toBe('16px')
         expect(ruleValue(cell, '&', 'font-weight')).toBe('500')
-        expect(ruleValue(cell, '&', 'padding')).toBe('4px 12px')
+        expect(ruleValue(cell, '&', 'padding')).toBe('8px 12px')
         expect(ruleValue(cell, '&', 'border-bottom')).toBe('none')
         expect(ruleValue(cell, '&', 'color')).toBe('#565B61')
         expect(ruleValue(cell, '&&', 'background-color')).toBe('#F0F4F8')

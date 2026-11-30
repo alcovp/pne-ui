@@ -177,7 +177,7 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                                     size='medium'
                                     key={`confirm-cancel-${current.requestId}`}
                                     {...createAutoTestAttributes('alert.button.cancel')}
-                                    variant='outlined'
+                                    variant='soft'
                                     onClick={() => settle(current, false)}
                                 >
                                     {current.cancelLabel}
@@ -206,7 +206,7 @@ export const PneConfirmProvider = ({children, defaultOptions, deleteOptions}: Pn
                     container: createAutoTestAttributes('alert.container', current?.autoTestValue),
                 }}
                 title={current?.title ?? fallbackStrings.title}
-                containerSx={{maxWidth: 560, width: 'calc(100% - 32px)', minWidth: 0}}
+                containerSx={{maxWidth: 480, width: 'calc(100% - 32px)', minWidth: 0}}
             >
                 {current && hasRenderableContent(current.message) ? (
                     <Stack spacing={3}>

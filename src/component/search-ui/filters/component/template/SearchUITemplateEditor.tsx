@@ -70,7 +70,7 @@ const SearchUITemplateEditor = (props: IProps) => {
             actions={
                 <PneModalActions
                     secondary={
-                        <Button size='medium' type={'button'} variant='outlined' onClick={onClose}>
+                        <Button size='medium' type={'button'} variant='soft' onClick={onClose}>
                             {t('cancel')}
                         </Button>
                     }

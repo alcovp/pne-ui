@@ -119,7 +119,7 @@ export type TableProps<D> = {
     loadingKey?: string | number
     stickyHeader?: boolean
     /**
-     * `island` draws the header as a 24px strip (12/16 on the sunken fill) for a table that is one of
+     * `island` draws the header as a 32px strip (12/16 on the sunken fill) for a table that is one of
      * several on its page or shares its block with a heading; `main` (the default) is the full header
      * row of the table a page is about.
      */
