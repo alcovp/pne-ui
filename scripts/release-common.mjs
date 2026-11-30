@@ -10,12 +10,22 @@ export const RELEASE_CONFIG = Object.freeze({
     environment: 'npm-release',
 })
 
+/*
+ * X.Y.Z is a stable release (npm `latest`), X.Y.Z-rc.N a candidate of the next one (`next`), and
+ * X.Y.Z-rc.N.<name>.<build> a build of a prototype made on that candidate (`proto`): a branch that is not the next
+ * release gets packages of its own without taking the numbers of the release line.
+ */
+const VERSION_PATTERN =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.(0|[1-9]\d*)(?:\.([a-z][a-z0-9-]*)\.([1-9]\d*))?)?$/
+
 export function parseVersion(version) {
-    const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.(0|[1-9]\d*))?$/.exec(version)
-    if (!match || typeof version !== 'string') throw new Error(`Invalid release version: ${version}`)
-    const [major, minor, patch, rc] = match.slice(1).map(value => (value === undefined ? null : Number(value)))
-    if (![major, minor, patch, rc ?? 0].every(Number.isSafeInteger)) throw new Error('Version number is too large')
-    return {major, minor, patch, rc}
+    const match = typeof version === 'string' ? VERSION_PATTERN.exec(version) : null
+    if (!match) throw new Error(`Invalid release version: ${version}`)
+    const [major, minor, patch, rc] = match.slice(1, 5).map(value => (value === undefined ? null : Number(value)))
+    const prototype = match[5] === undefined ? null : {name: match[5], build: Number(match[6])}
+    if (![major, minor, patch, rc ?? 0, prototype?.build ?? 0].every(Number.isSafeInteger))
+        throw new Error('Version number is too large')
+    return {major, minor, patch, rc, prototype}
 }
 
 export function compareVersions(a, b) {
@@ -24,13 +34,22 @@ export function compareVersions(a, b) {
     for (const key of ['major', 'minor', 'patch']) {
         if (left[key] !== right[key]) return Math.sign(left[key] - right[key])
     }
-    if (left.rc === right.rc) return 0
-    if (left.rc === null) return 1
-    if (right.rc === null) return -1
-    return Math.sign(left.rc - right.rc)
+    if (left.rc !== right.rc) {
+        if (left.rc === null) return 1
+        if (right.rc === null) return -1
+        return Math.sign(left.rc - right.rc)
+    }
+    // A prototype build made on a candidate sorts after it, as in semver; builds of one prototype go by number.
+    if (!left.prototype || !right.prototype) return left.prototype ? 1 : right.prototype ? -1 : 0
+    if (left.prototype.name !== right.prototype.name) return left.prototype.name < right.prototype.name ? -1 : 1
+    return Math.sign(left.prototype.build - right.prototype.build)
 }
 
-export const channelForVersion = version => (parseVersion(version).rc === null ? 'latest' : 'next')
+export const channelForVersion = version => {
+    const {rc, prototype} = parseVersion(version)
+    if (prototype) return 'proto'
+    return rc === null ? 'latest' : 'next'
+}
 export const tagForVersion = version => (parseVersion(version), `${RELEASE_CONFIG.tagPrefix}${version}`)
 export function versionFromTag(tag) {
     if (typeof tag !== 'string' || !tag.startsWith(RELEASE_CONFIG.tagPrefix))
@@ -123,7 +142,7 @@ export async function registrySnapshot({fetchImpl = fetch} = {}) {
         throw new Error('Invalid npm registry response')
     }
     const distTags = data['dist-tags']
-    for (const channel of ['latest', 'next'])
+    for (const channel of ['latest', 'next', 'proto'])
         if (distTags[channel] !== undefined) {
             parseVersion(distTags[channel])
             if (!Object.hasOwn(data.versions, distTags[channel]))
@@ -136,6 +155,21 @@ export async function registrySnapshot({fetchImpl = fetch} = {}) {
 export function ensureFreshVersion(version, {versions, distTags}) {
     const channel = channelForVersion(version)
     if (versions.includes(version)) throw new Error(`${version} is already published`)
+    if (channel === 'proto') {
+        // A prototype goes on from its own builds only: the release lines keep numbers of their own.
+        const {name} = parseVersion(version).prototype
+        for (const published of versions) {
+            let candidate
+            try {
+                candidate = parseVersion(published)
+            } catch {
+                continue
+            }
+            if (candidate.prototype?.name === name && compareVersions(version, published) <= 0)
+                throw new Error(`${version} would regress prototype ${name} behind ${published}`)
+        }
+        return
+    }
     const relevant = versions.filter(candidate => {
         try {
             return channelForVersion(candidate) === channel

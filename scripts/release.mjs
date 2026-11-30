@@ -15,7 +15,7 @@ import {
 } from './release-common.mjs'
 
 const usage =
-    'release.mjs prepare --channel next|latest (--bump patch|minor|major|prerelease | --version VERSION|current) [--dry-run]\nrelease.mjs send [--tag npm/vVERSION] [--dry-run]\nrelease.mjs status [--tag npm/vVERSION]'
+    'release.mjs prepare --channel next|latest|proto (--bump patch|minor|major|prerelease | --version VERSION|current) [--dry-run]\nrelease.mjs send [--tag npm/vVERSION] [--dry-run]\nrelease.mjs status [--tag npm/vVERSION]'
 
 function argumentsFor(argv) {
     const [command, ...rest] = argv
@@ -39,6 +39,7 @@ function argumentsFor(argv) {
 export function bumpVersion(current, channel, bump) {
     let {major, minor, patch, rc} = parseVersion(current)
     if (!['patch', 'minor', 'major', 'prerelease'].includes(bump)) throw new Error('Unknown version bump')
+    if (channel === 'proto') throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.71.header.1')
     if (channel !== 'next' && channel !== 'latest') throw new Error('Invalid release channel')
     if (bump === 'prerelease') {
         if (channel !== 'next') throw new Error('prerelease requires the next channel')
@@ -123,8 +124,10 @@ export async function main(argv, {cwd = process.cwd(), fetchImpl = fetch, fixtur
     await clean()
     if (command === 'prepare') {
         const channel = options.channel === 'stable' ? 'latest' : options.channel
-        if (!['next', 'latest'].includes(channel) || Boolean(options.bump) === Boolean(options.version))
+        if (!['next', 'latest', 'proto'].includes(channel) || Boolean(options.bump) === Boolean(options.version))
             throw new Error('Select a channel and exactly one of --bump or --version')
+        if (channel === 'proto' && !options.version)
+            throw new Error('A prototype build takes --version, e.g. 5.0.0-rc.71.header.1')
         if (channel === 'latest' && branch !== config.stableBranch) throw new Error('Stable releases require master')
         const version = options.bump
             ? bumpVersion(manifest.version, channel, options.bump)
