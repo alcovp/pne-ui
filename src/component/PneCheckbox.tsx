@@ -267,6 +267,9 @@ const checkboxSx: SxProps<Theme> = theme => {
     return {
         // MUI's hit area stays: 38 around the small box, 42 around the medium one (large: 46).
         padding: '11px',
+        // As wide as its hit area: a column that stretches its children (PneField, a form) would make the
+        // root as wide as the column and stand the box in its middle.
+        width: 'fit-content',
         transition: 'color 120ms linear',
         color: 'var(--pne-checkbox-off-ring)',
         // Later states win: default, hover, pressed, error, read-only, disabled.

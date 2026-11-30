@@ -65,6 +65,12 @@ describe('PneCheckbox (UI Kit look)', () => {
         expect(mixed.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe('M4.75 8 H11.25')
     })
 
+    it('stays as wide as its hit area in a column that stretches its children', () => {
+        const {root} = renderCheckbox(<PneCheckbox aria-label='In a form column' />)
+
+        expect(ruleValue(root, '&', 'width')).toBe('fit-content')
+    })
+
     it('colours the box by UI Kit role through custom properties and the root colour', () => {
         const {root} = renderCheckbox(<PneCheckbox aria-label='Roles' />)
 
