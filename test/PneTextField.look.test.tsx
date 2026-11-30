@@ -2,7 +2,7 @@ import * as React from 'react'
 import {InputAdornment, MenuItem} from '@mui/material'
 import {fireEvent, render, screen} from '@testing-library/react'
 
-import {PneField, PneTextField, PneThemeProvider, type Skin} from '../src'
+import {PneField, PneRequiredMark, PneTextField, PneThemeProvider, type Skin} from '../src'
 
 const UI_KIT_SKIN = {experimentalColor: '#026fd7'} as Skin
 
@@ -349,6 +349,28 @@ describe('PneField (UI Kit look)', () => {
         const ownRoot = ownLabel.closest<HTMLElement>('.MuiFormControl-root')!
         expect(ruleValue(ownRoot, '& > .MuiInputLabel-root .MuiFormLabel-asterisk', 'color')).toBe('#B1182C')
         expect(ruleValue(ownRoot, '& > .MuiInputLabel-root .MuiFormLabel-asterisk::after', 'content')).toBe('"*"')
+    })
+
+    it('gives the same star to a label the application draws itself', () => {
+        const {container} = render(
+            <PneThemeProvider skin={UI_KIT_SKIN}>
+                <PneTextField
+                    label={
+                        <>
+                            Amount
+                            <PneRequiredMark />
+                        </>
+                    }
+                />
+            </PneThemeProvider>,
+        )
+        const mark = container.querySelector('.PneRequiredMark')!
+
+        expect(mark.textContent).toBe('*')
+        expect(container.querySelector('label')?.textContent).toBe('Amount*')
+        expect(ruleValue(mark, '&', 'color')).toBe('#B1182C')
+        // A sign only: the input is not required for the browser.
+        expect(container.querySelector('input')?.required).toBe(false)
     })
 
     it('sets the label over the control 12/16 Medium', () => {

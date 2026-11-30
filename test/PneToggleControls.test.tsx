@@ -1027,6 +1027,14 @@ describe('PneSwitch disabled state', () => {
         expect((await screen.findByRole('tooltip')).textContent).toBe('The filter is mandatory')
     })
 
+    it('shows the reason over a read-only switch, which keeps its own cursor', async () => {
+        render(<PneSwitch aria-label='Mandatory filter' checked disabledHint='The filter is mandatory' readOnly />)
+
+        expect(window.getComputedStyle(rootOf('Mandatory filter')).cursor).not.toBe('not-allowed')
+        fireEvent.mouseEnter(rootOf('Mandatory filter'))
+        expect((await screen.findByRole('tooltip')).textContent).toBe('The filter is mandatory')
+    })
+
     it('follows a disabled PneField and drops the hint once the switch is enabled', async () => {
         const {rerender} = render(
             <PneField controlId='archived-switch' disabled label='Archived'>

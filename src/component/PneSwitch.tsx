@@ -26,7 +26,8 @@ export interface PneSwitchProps extends Omit<SwitchProps, 'onChange'> {
     /**
      * Hover hint of a disabled switch. By default it is the neutral localized
      * "Cannot be changed" (`pne.switch.disabledHint`); a node replaces that text
-     * with a specific reason, and `false` turns the hint off.
+     * with a specific reason, and `false` turns the hint off. A read-only switch
+     * shows the hint only when a reason is given.
      */
     disabledHint?: Exclude<React.ReactNode, boolean> | false
     inputRef?: React.Ref<HTMLInputElement>
@@ -191,7 +192,10 @@ const PneSwitch = ({ref, ...props}: React.PropsWithoutRef<PneSwitchProps> & {ref
         required: props.required,
     })
     const effectiveDisabled = (controlProps.disabled ?? disabled) === true
-    const showsDisabledHint = effectiveDisabled && disabledHint !== false
+    // A read-only switch shows its value and needs no neutral hint; a reason, when given, is shown.
+    const showsDisabledHint =
+        disabledHint !== false &&
+        (effectiveDisabled || (readOnly && disabledHint !== undefined && disabledHint !== null))
     const disabledHintRef = useRef<DisabledHintHandle>(null)
     const disabledHintRootListeners = useMemo<DisabledHintRootListeners>(
         () => ({

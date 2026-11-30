@@ -444,6 +444,10 @@ focusable control или group root. Adapter сохраняет дополнит
 красную звёздочку сразу после подписи и `aria-required`, но намеренно не устанавливает нативный `required`: browser constraint validation
 включается только `required` на самом input/select/checkbox/switch.
 
+Если подпись рисует само приложение (подпись слева от поля, `label` поля в форме со своей проверкой), ту же
+звёздочку даёт `PneRequiredMark`: `label={<>{t('amount')}<PneRequiredMark /></>}`. Это только знак, атрибутов он
+не ставит. Дописывать `*` к тексту подписи не нужно.
+
 `slotProps.label` и `slotProps.helperText` предназначены для `id`, `className`, `sx`, `ref`, ARIA и `data-*`
 соответствующих slots. Split-state props MUI FormControl
 (`color`, `focused`, `hiddenLabel`, `size`, `variant`) не входят в публичный API `PneField`; внешний вид control
@@ -605,7 +609,9 @@ pointer, label и keyboard activation, но не делает input disabled: о
 как в UI Kit: ON от OFF отличает положение ручки. Над заблокированным переключателем курсор `not-allowed`, а при наведении появляется
 нейтральная подсказка `pne.switch.disabledHint` (по умолчанию «Cannot be changed»). Конкретную причину
 передайте в `disabledHint`: она заменит общий текст, а `disabledHint={false}` отключает подсказку (курсор
-остаётся). Это касается и `disabled` от `PneField`, но не `readOnly` и не async-запроса. Подсказка рендерится рядом
+остаётся). Это касается и `disabled` от `PneField`, но не async-запроса. У `readOnly` нейтральной подсказки нет,
+а причина из `disabledHint` показывается. `disabled` — настройка сейчас неприменима; если значение показано и его
+надо читать, ставьте `readOnly`: «вкл» и «выкл» в нём различаются цветом. Подсказка рендерится рядом
 с переключателем только пока он заблокирован, поэтому сам Switch не
 оборачивается: его DOM, refs, locators и число рендеров не меняются.
 
