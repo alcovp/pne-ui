@@ -2,7 +2,7 @@ import * as React from 'react'
 import {InputAdornment, MenuItem} from '@mui/material'
 import {fireEvent, render, screen} from '@testing-library/react'
 
-import {PneField, PneTextField, PneThemeProvider, type Skin} from '../src'
+import {PneField, PneRequiredMark, PneTextField, PneThemeProvider, type Skin} from '../src'
 
 const UI_KIT_SKIN = {experimentalColor: '#026fd7'} as Skin
 
@@ -48,7 +48,9 @@ describe('PneTextField (UI Kit look)', () => {
             ruleValue(root, `${OUTLINED}.Mui-focused, &[data-pne-state="focus"] ${OUTLINED_BOX}`, '--pne-field-ring'),
         ).toBe('#026FD7')
         expect(ruleValue(root, `${OUTLINED}.Mui-error`, '--pne-field-ring')).toBe('#CC2538')
-        expect(ruleValue(root, `${OUTLINED}.Mui-disabled`, '--pne-field-ring')).toBe('#F0F4F8')
+        expect(ruleValue(root, `${OUTLINED}.Mui-disabled`, '--pne-field-ring')).toBe('#E2E9F0')
+        expect(ruleValue(root, `${OUTLINED}.Mui-disabled`, '--pne-field-fill')).toBe('#F0F4F8')
+        expect(ruleValue(root, `${OUTLINED} .MuiInputBase-input.Mui-disabled`, 'color')).toBe('#8D9399')
         expect(ruleValue(root, `&[data-pne-filled] ${OUTLINED_BOX}`, '--pne-field-ring')).toBe('#8D9399')
         expect(ruleValue(root, `${OUTLINED} .MuiOutlinedInput-notchedOutline`, 'border-color')).toBe(
             'var(--pne-field-ring)',
@@ -73,10 +75,10 @@ describe('PneTextField (UI Kit look)', () => {
         expect(ruleValue(root, `${FILLED}::before, ${FILLED}::after`, 'display')).toBe('none')
         expect(
             ruleValue(root, `${FILLED}.Mui-focused, &[data-pne-state="focus"] ${FILLED_BOX}`, '--pne-field-fill'),
-        ).toBe('#F0F4F8')
-        // UI Kit Active: a box that holds a value keeps the grey fill and a darker ring out of focus.
+        ).toBe('transparent')
+        // UI Kit Active: a box that holds a value loses the grey fill and keeps a darker ring out of focus.
         expect(ruleValue(root, `&[data-pne-filled] ${FILLED_BOX}`, '--pne-field-ring')).toBe('#8D9399')
-        expect(ruleValue(root, `&[data-pne-filled] ${FILLED_BOX}`, '--pne-field-fill')).toBeUndefined()
+        expect(ruleValue(root, `&[data-pne-filled] ${FILLED_BOX}`, '--pne-field-fill')).toBe('transparent')
     })
 
     it('keeps no room for a label inside a filled box, with a label of its own or without one', () => {
@@ -325,6 +327,52 @@ describe('PneField (UI Kit look)', () => {
         expect(ruleValue(helper, '&.Mui-error::before', 'width')).toBe('16px')
     })
 
+    it('marks a required field with a red star right after the label', () => {
+        const {container} = render(
+            <PneThemeProvider skin={UI_KIT_SKIN}>
+                <PneField label='Email' required>
+                    <PneTextField />
+                </PneField>
+                <PneTextField label='Name' required />
+            </PneThemeProvider>,
+        )
+        const marks = container.querySelectorAll('.MuiFormLabel-asterisk')
+
+        expect(marks).toHaveLength(2)
+        const [inField, ownLabel] = Array.from(marks)
+        expect(ruleValue(inField.parentElement!, '& .MuiFormLabel-asterisk', 'color')).toBe('#B1182C')
+        // MUI puts a thin space before its star: the text of the element is folded, the star is drawn again.
+        expect(ruleValue(inField.parentElement!, '& .MuiFormLabel-asterisk', 'font-size')).toBe('0')
+        expect(ruleValue(inField.parentElement!, '& .MuiFormLabel-asterisk', 'line-height')).toBe('0')
+        expect(ruleValue(inField.parentElement!, '& .MuiFormLabel-asterisk::after', 'content')).toBe('"*"')
+        expect(ruleValue(inField.parentElement!, '& .MuiFormLabel-asterisk::after', 'font-size')).toBe('12px')
+        const ownRoot = ownLabel.closest<HTMLElement>('.MuiFormControl-root')!
+        expect(ruleValue(ownRoot, '& > .MuiInputLabel-root .MuiFormLabel-asterisk', 'color')).toBe('#B1182C')
+        expect(ruleValue(ownRoot, '& > .MuiInputLabel-root .MuiFormLabel-asterisk::after', 'content')).toBe('"*"')
+    })
+
+    it('gives the same star to a label the application draws itself', () => {
+        const {container} = render(
+            <PneThemeProvider skin={UI_KIT_SKIN}>
+                <PneTextField
+                    label={
+                        <>
+                            Amount
+                            <PneRequiredMark />
+                        </>
+                    }
+                />
+            </PneThemeProvider>,
+        )
+        const mark = container.querySelector('.PneRequiredMark')!
+
+        expect(mark.textContent).toBe('*')
+        expect(container.querySelector('label')?.textContent).toBe('Amount*')
+        expect(ruleValue(mark, '&', 'color')).toBe('#B1182C')
+        // A sign only: the input is not required for the browser.
+        expect(container.querySelector('input')?.required).toBe(false)
+    })
+
     it('sets the label over the control 12/16 Medium', () => {
         const {container} = render(
             <PneThemeProvider skin={UI_KIT_SKIN}>
@@ -336,33 +384,10 @@ describe('PneField (UI Kit look)', () => {
         const root = container.querySelector<HTMLElement>('.MuiFormControl-root')!
         const label = container.querySelector('.MuiFormLabel-root')!
 
-        expect(root.getAttribute('data-pne-label-position')).toBe('top')
         expect(ruleValue(label, '&', 'font-size')).toBe('12px')
         expect(ruleValue(label, '&', 'line-height')).toBe('16px')
         expect(ruleValue(label, '&', 'font-weight')).toBe('500')
         expect(ruleValue(root, '&', 'gap')).toBe('4px')
-    })
-
-    it('puts the label into a 160px column on the left, as the value reads, with the helper text under the control', () => {
-        const {container} = render(
-            <PneThemeProvider skin={UI_KIT_SKIN}>
-                <PneField helperText='Format hint' label='Email' labelPosition='left'>
-                    <PneTextField />
-                </PneField>
-            </PneThemeProvider>,
-        )
-        const root = container.querySelector<HTMLElement>('.MuiFormControl-root')!
-        const label = container.querySelector('.MuiFormLabel-root')!
-
-        expect(root.getAttribute('data-pne-label-position')).toBe('left')
-        expect(ruleValue(root, '&', 'display')).toBe('grid')
-        expect(ruleValue(root, '&', 'grid-template-columns')).toBe('160px minmax(0, 1fr)')
-        expect(ruleValue(root, '&', 'column-gap')).toBe('12px')
-        expect(ruleValue(root, '& > :not(.MuiFormLabel-root)', 'grid-column')).toBe('2')
-        expect(ruleValue(label, '&', 'font-size')).toBe('14px')
-        expect(ruleValue(label, '&', 'font-weight')).toBe('400')
-        expect(ruleValue(label, '&', 'color')).toBe('#2C3136')
-        expect(ruleValue(label, '&', 'grid-column')).toBe('1')
     })
 
     it('reads a label inside the box as the value', () => {

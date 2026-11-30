@@ -76,7 +76,7 @@ export const tableControlActiveLook = (pne: Pick<PneSemanticPalette, 'button'>):
     }
 }
 
-/** The shell of a group: 4px around its controls and 4px between them, radius 8, a 1px inner ring. */
+/** The shell of a group: 4px around its controls and 4px between them, a 1px inner ring; radius 8, of tabs 6. */
 export const tableControlShellLook = (
     pne: Pick<PneSemanticPalette, 'table'>,
     kind: 'actions' | 'tabs',
@@ -87,7 +87,7 @@ export const tableControlShellLook = (
     return {
         alignItems: 'center',
         backgroundColor: colors.fill,
-        borderRadius: '8px',
+        borderRadius: kind === 'tabs' ? '6px' : '8px',
         boxShadow: `inset 0 0 0 1px ${colors.ring}`,
         boxSizing: 'border-box',
         gap: `${TABLE_CONTROL_GAP}px`,

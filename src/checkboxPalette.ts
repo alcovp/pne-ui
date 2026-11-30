@@ -37,14 +37,6 @@ export type PneCheckboxPalette = {
         error: string
         disabled: string
     }
-    /** The Frame layout of a labelled checkbox: a card, tinted and ringed when picked. */
-    card: {
-        fill: string
-        fillOn: string
-        ringOn: string
-        ringHover: string
-        ringError: string
-    }
 }
 
 const TRANSPARENT = 'transparent'
@@ -65,12 +57,14 @@ const createLight = (ramp: PneBrandRamp): PneCheckboxPalette => {
     const plain = (fill: string): PneCheckboxStateColors => ({fill, ring: TRANSPARENT, mark: n[50]})
     return {
         off: {
-            default: off(n[50], n[400]),
+            // The ring of an empty box is the secondary text colour: it reads as a control, and the pale
+            // ring is left to the box that cannot be changed.
+            default: off(n[50], n[700]),
             hover: off(n[50], ramp[ring]),
             pressed: off(ramp[100], ramp[deeperStep(800, ring, 'light')]),
             error: off(n[50], error),
-            disabled: off(n[100], n[200]),
-            readOnly: off(n[100], n[200]),
+            disabled: off(n[100], n[400]),
+            readOnly: off(n[100], n[400]),
         },
         on: {
             default: on(ramp[brandFillStep('light')]),
@@ -81,7 +75,6 @@ const createLight = (ramp: PneBrandRamp): PneCheckboxPalette => {
             readOnly: plain(n[500]),
         },
         text: {label: n[900], helper: n[600], error: PNE_STATUS_COLORS.error[700], disabled: n[400]},
-        card: {fill: n[100], fillOn: ramp[100], ringOn: ramp[ring], ringHover: n[200], ringError: error},
     }
 }
 
@@ -105,11 +98,11 @@ const createDark = (ramp: PneBrandRamp): PneCheckboxPalette => {
     })
     return {
         off: {
-            default: off(TRANSPARENT, d.borderControl),
+            default: off(TRANSPARENT, d.textSecondary),
             hover: off(TRANSPARENT, ramp[readableBrandStep(ramp, 400, 'dark')]),
             pressed: off(ramp[900], ramp[readableBrandStep(ramp, 300, 'dark')]),
             error: off(TRANSPARENT, error[400]),
-            disabled: off(d.surfaceSubtle, d.borderDefault),
+            disabled: off(d.surfaceSubtle, d.borderControl),
             readOnly: off(d.surfaceRaised, d.borderControl),
         },
         on: {
@@ -121,13 +114,6 @@ const createDark = (ramp: PneBrandRamp): PneCheckboxPalette => {
             readOnly: plain(d.textMuted),
         },
         text: {label: d.textPrimary, helper: d.textSecondary, error: error[300], disabled: d.textDisabled},
-        card: {
-            fill: d.surfaceSubtle,
-            fillOn: ramp[900],
-            ringOn: ramp[readableBrandStep(ramp, 400, 'dark')],
-            ringHover: d.borderDefault,
-            ringError: error[400],
-        },
     }
 }
 

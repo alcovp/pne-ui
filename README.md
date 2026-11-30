@@ -114,6 +114,16 @@ zod-схемами, нужны свои схемы. `dayjs` берётся у п
 `PneBuiltInAutocompleteOption`, страницу и сортировку, которые SearchUI передаёт в поиск, — сам `SearchParams`
 (`startNum`, `rowCount`, `orderBy`, `sortOrder`). Остальные типы экспортируются по-прежнему.
 
+С 5.0 удалено то, чем приложения не пользовались:
+
+- компоненты `PneFloatingActionButtons` и `PermanentOverlay` вместе с их типами;
+- `maxSnack` у `OverlayHost` — на экране всегда не больше 10 уведомлений;
+- `conflictingCriteriaGroups` в настройках `SearchUIFilters` и `onValidationChange` у `SearchUI` (у
+  `SearchUIFilters` он остался);
+- `defaultOpen`, `keepPreviousOptions` и `onLoadError` у `PneAsyncAutocomplete`, тип
+  `PneAsyncAutocompleteLoadErrorContext`;
+- `formControlProps`, `formGroupProps` и `helperTextProps` у `PneLabeledCheckbox`.
+
 Из списка допустимых элементов `AbstractEntitySelector` убран тип платёжного аппарата хоста. Селектор
 по-прежнему берёт любой объект с `id` и `name` (тип `AbstractEntitySelectorNamedItem`) или с `id` и
 `displayName`; остальные поля объекта возвращаются в `onChange` как были.
@@ -192,7 +202,7 @@ id и имя: на странице самой сущности id копиру�
 import {Button} from '@mui/material'
 
 <Button variant="contained" onClick={save}>Save</Button>
-<Button variant="outlined" onClick={close}>Cancel</Button>
+<Button variant="soft" onClick={close}>Cancel</Button>
 <Button variant="text" color="error" onClick={remove}>Delete</Button>
 ```
 
@@ -204,15 +214,14 @@ import {Button} from '@mui/material'
 | `contained` | `error` | Destructive | удаление, красная заливка |
 | `contained` | `warning` | Warning | неразрушающее предупреждение, янтарная заливка |
 | `outlined` | любой | Secondary | второстепенное действие: кольцо цвета бренда; под указателем заливка подкрашивается |
-| `text` или не задан | не задан или `primary` | Tertiary | нейтральная кнопка на серой заливке; под указателем меняется только цвет подписи |
+| `text` или не задан | не задан или `primary` | Tertiary | наборы, где одна кнопка выбрана (вкладки, пагинация), и действия значком в строке таблицы: нейтральная кнопка на серой заливке; под указателем меняется только цвет подписи |
 | `text` | `error` | Tertiary danger | красная подпись: удаление, которому не нужен вес залитой кнопки |
 | `text` | `success` | Tertiary success | зелёная подпись: активация |
-| `soft` | любой | Soft | подпись цвета бренда на серой заливке: таблицы, панели, вторичное действие страницы |
+| `soft` | любой | Soft | подпись цвета бренда на серой заливке: отдельное текстовое действие в форме и над таблицей (Edit, Delete, Search), Cancel и Back |
 
-Вторичное действие (Cancel, Back, Close) на странице — в шапке страницы или формы и у подножия формы, стоящей
-прямо в странице, — `soft`: серая плашка без рамки рядом с основной `contained`. В окне (`PneModalActions`,
-выпадающая панель со своими кнопками) вторичное действие — `outlined`, как в UI Kit Modal. `text` в окне — только
-третье действие слева (`leading`) и единственная кнопка Close.
+Вторичное действие (Cancel, Back, Close) — `soft` везде: в шапке страницы или формы, у подножия формы и в окне
+(`PneModalActions`, выпадающая панель со своими кнопками). Это серая плашка без рамки рядом с основной
+`contained`; `outlined` в окне не используется. Reset в окне стоит слева (`leading`) — `text` с `color="error"`.
 
 `soft` — четвёртый вариант, его добавляют типы `pne-ui`. Как и в MUI, кнопка без `variant` — `text`:
 главному действию `variant="contained"` пишется явно. Пара, которой в UI Kit нет (`outlined` + `error`,
@@ -401,8 +410,7 @@ import {IconButton} from '@mui/material'
 несколько соседних controls. `PneField` не принимает ID произвольной layout-обёртки за ID самого control.
 
 Подпись стоит над control (UI Kit Field, Label position Top): 12/16 Medium, в ошибке цвет не меняется — краснеет
-helper text, у `disabled` подпись бледная. `labelPosition="left"` ставит подпись слева в колонку 160 px, по
-центру control, 14/20 цветом значения; helper text остаётся под control.
+helper text, у `disabled` подпись бледная.
 
 `id` принадлежит root `FormControl` и служит namespace для сгенерированных ID. `controlId` принадлежит самому
 интерактивному control и используется в `label[for]`; эти ID должны различаться. Указанный на child `id` не
@@ -455,8 +463,12 @@ focusable control или group root. Adapter сохраняет дополнит
 `PneField` владеет ID и связями label/helper text. Значения `true` у field-level `disabled`, `error` и
 `required` нельзя ослабить props дочернего control; его дополнительные ARIA ID при этом не теряются. Явный
 `fullWidth` у встроенного PNE control может переопределить field default. `required` на `PneField` добавляет
-asterisk и `aria-required`, но намеренно не устанавливает нативный `required`: browser constraint validation
+красную звёздочку сразу после подписи и `aria-required`, но намеренно не устанавливает нативный `required`: browser constraint validation
 включается только `required` на самом input/select/checkbox/switch.
+
+Если подпись рисует само приложение (подпись слева от поля, `label` поля в форме со своей проверкой), ту же
+звёздочку даёт `PneRequiredMark`: `label={<>{t('amount')}<PneRequiredMark /></>}`. Это только знак, атрибутов он
+не ставит. Дописывать `*` к тексту подписи не нужно.
 
 `slotProps.label` и `slotProps.helperText` предназначены для `id`, `className`, `sx`, `ref`, ARIA и `data-*`
 соответствующих slots. Split-state props MUI FormControl
@@ -494,9 +506,10 @@ const { ref, ...field } = controllerField
 
 Вид поля (UI Kit Field). Вариант `outlined` (по умолчанию) — белое поле с кольцом Neutral/200, `filled` —
 серое поле Neutral/100 со скруглением 4, без подчёркивания MUI: кольцо в покое сливается с заливкой, под
-указателем поле светлеет до Neutral/50 и получает кольцо Neutral/200. Кольцо по состояниям: наведение темнее,
-фокус — шаг бренда, читаемый на странице (кольцо 1px),
-ошибка — Red/600, `disabled` — Neutral/100; ошибка остаётся видна и в фокусе. Значение — Neutral/900,
+указателем поле светлеет до Neutral/50 и получает кольцо Neutral/200; со значением, в фокусе и в ошибке заливки
+у него нет. Кольцо по состояниям: наведение темнее, фокус — шаг бренда, читаемый на странице (кольцо 1px),
+ошибка — Red/600; ошибка остаётся видна и в фокусе. `disabled` у обоих вариантов — серая плашка Neutral/100, у
+`outlined` в кольце Neutral/200 и со значением Neutral/500: его читают. Значение — Neutral/900,
 подсказка внутри поля — Neutral/500, helper text — Neutral/700, в ошибке Red/700. Подпись внутри поля
 (`slotProps.input.startAdornment`) читается как значение. Цвета берутся из `theme.palette.pne.field`,
 тёмная тема — на нейтралях pne-ui.
@@ -528,7 +541,6 @@ const { ref, ...field } = controllerField
 | `PneDateTimePicker` | дату и время | `DateTimePicker` | `DD.MM.YYYY HH:mm` |
 | `PneTimePicker` | время | `TimePicker` | `HH:mm` |
 | `PneDateRangePicker` | период | `DateRangePicker` (Pro) | `DD.MM.YYYY` |
-| `PneDateTimeRangePicker` | период со временем | `DateTimeRangePicker` (Pro) | `DD.MM.YYYY HH:mm` |
 
 ```tsx
 import dayjs, {type Dayjs} from 'dayjs'
@@ -591,7 +603,9 @@ pointer, label и keyboard activation, но не делает input disabled: о
 Переключатель UI Kit (Switcher): Value × State × Size. Применяется сразу, без кнопки «Сохранить»; для
 выбора, который ждёт сохранения, используйте чекбокс. Размеры: `medium` — дорожка 32×20 с ручкой 16
 (область нажатия 58×32), `small` — 24×16 с ручкой 12 (40×24). Выключен: серая дорожка Neutral/300 и
-белая ручка; включён: дорожка цвета бренда и белая ручка. У ручки нет тени и кольца. Дорожка, нажатая в
+белая ручка; включён: дорожка цвета бренда и белая ручка. У ручки нет тени и кольца. Ручка — круг, вырезанный
+маской посередине блока высотой с дорожку (`.MuiSwitch-thumb` — этот блок, а не сама ручка): так зазоры сверху и
+снизу равны и при дробном масштабе экрана, где отдельный блок ручки округлялся до 2 и 3 пикселей. Дорожка, нажатая в
 выключенном состоянии, уже берёт цвет включённого. Цвета берутся из `theme.palette.pne.switch[on|off][state]`
 и подчиняются тем же трём правилам для скинов, что и кнопки: на светлой заливке скина ручка тёмная.
 
@@ -617,7 +631,9 @@ pointer, label и keyboard activation, но не делает input disabled: о
 как в UI Kit: ON от OFF отличает положение ручки. Над заблокированным переключателем курсор `not-allowed`, а при наведении появляется
 нейтральная подсказка `pne.switch.disabledHint` (по умолчанию «Cannot be changed»). Конкретную причину
 передайте в `disabledHint`: она заменит общий текст, а `disabledHint={false}` отключает подсказку (курсор
-остаётся). Это касается и `disabled` от `PneField`, но не `readOnly` и не async-запроса. Подсказка рендерится рядом
+остаётся). Это касается и `disabled` от `PneField`, но не async-запроса. У `readOnly` нейтральной подсказки нет,
+а причина из `disabledHint` показывается. `disabled` — настройка сейчас неприменима; если значение показано и его
+надо читать, ставьте `readOnly`: «вкл» и «выкл» в нём различаются цветом. Подсказка рендерится рядом
 с переключателем только пока он заблокирован, поэтому сам Switch не
 оборачивается: его DOM, refs, locators и число рендеров не меняются.
 
@@ -631,9 +647,13 @@ pointer, label и keyboard activation, но не делает input disabled: о
 
 Цвета берутся из `theme.palette.pne.checkbox[off|on][state]` и подчиняются тем же трём правилам для скинов:
 включённый — заливка цвета бренда с галочкой Neutral/50 (тёмной, если светлая не читается), выключенный —
-Neutral/50 с кольцом Neutral/400; при наведении кольцо или заливка бренда темнее, при нажатии выключенный
+Neutral/50 с кольцом Neutral/700 (у `disabled` и `readOnly` — Neutral/400); при наведении кольцо или заливка бренда темнее, при нажатии выключенный
 заливается Brand/100. Цвет корня (`color`) — это кольцо выключенного и заливка включённого флажка, поэтому
 перекраска через `sx={{color: …}}` работает, как с иконками MUI.
+
+В форме с кнопкой «Сохранить» выбор «да / нет» — флажок, а не `PneSwitch`: переключатель применяет настройку
+сразу. В колонке полей ставьте `size="medium"` и `edge="start"`: квадрат встаёт на линию полей. Флажок не
+растягивается по ширине колонки.
 
 Состояния: фокус с клавиатуры (кольцо 2px), ошибка (красное кольцо или заливка; приходит из `error` у `PneField` и
 `PneLabeledCheckbox` или из `aria-invalid`, на корне `data-pne-error`), `disabled` и `readOnly` (нейтральные цвета,
@@ -641,13 +661,11 @@ Neutral/50 с кольцом Neutral/400; при наведении кольцо
 
 ## PneLabeledCheckbox
 
-`PneLabeledCheckbox` добавляет локальные `label`, `helperText` и `error`, генерирует ID helper text, сохраняет
-явный `helperTextProps.id` и объединяет все `aria-describedby`.
+`PneLabeledCheckbox` добавляет локальные `label`, `helperText` и `error`, генерирует ID helper text и объединяет
+все `aria-describedby`.
 
 Вид `PneLabeledCheckbox` — UI Kit Checkboxes/Set: подпись 14/20 в 8 px от флажка и на одной линии с ним,
-пояснение 12/16 под подписью, в ошибке пояснение красное. `variant="card"` рисует флажок
-карточкой для нескольких крупных вариантов: серая карточка, при выборе — подложка и кольцо цвета бренда,
-клик в любом месте карточки переключает флажок. Цвета — `theme.palette.pne.checkbox.text` и `.card`.
+пояснение 12/16 под подписью, в ошибке пояснение красное. Цвета — `theme.palette.pne.checkbox.text`.
 
 ## Шрифты
 
@@ -735,7 +753,8 @@ import 'pne-ui/fonts.css'
   линией под текстом: это действие на месте (открыть окно, отфильтровать по значению), а не переход;
   `actionProps` — пропсы этой кнопки (`disabled`, локатор).
 - `PneTableActionsCell` ставит действия в ряд через 4px; `align` прижимает их к левому краю (по умолчанию), к
-  центру или к правому. `PneTableAction` — кнопка 24px со значком 14px без заливки (UI Kit Icon action sm);
+  центру или к правому. `PneTableAction` — кнопка 24px со значком 16px без заливки (UI Kit Icon action sm, значок
+  крупнее: 14px в строке таблицы слишком мелкий); так же тема рисует маленький `IconButton` в ячейке тела таблицы;
   значок передаётся потомком, как у `IconButton`. `tone='danger'` красит значок красным под указателем,
   `tooltip` показывает подсказку, в том числе у выключенного действия. Локатор и `aria-label` ставятся на саму
   кнопку.
@@ -794,7 +813,7 @@ props.
 ```tsx
 <PneModal
     actions={<PneModalActions
-        secondary={<Button variant="outlined">Cancel</Button>}
+        secondary={<Button variant="soft">Cancel</Button>}
         primary={<Button variant="contained">Save</Button>}
     />}
     closeLabel="Close"
@@ -971,8 +990,8 @@ type Region = {code: string; title: string; disabled: boolean}
 `PneAsyncAutocomplete` — красным, со значком предупреждения. Размеры по `size`, как у поля: строка списка
 24/32/40 px с текстом поля, флажок 14/16/20 px, служебная строка высотой в две обычные, в списке восемь строк и
 дальше прокрутка; бейджи значений на 8 px ниже поля (16/24/32 px) с 4 px вокруг; кнопки шеврона и крестика 16 px
-у `small` и 20 px у остальных. У `PneAsyncAutocomplete` спиннер загрузки крутится в строке «загрузка» списка; в
-поле он остаётся, только пока список при `keepPreviousOptions` показывает прежние варианты. Свои `popupIcon`, `clearIcon`, значок
+у `small` и 20 px у остальных. У `PneAsyncAutocomplete` спиннер загрузки крутится в строке «загрузка» списка, не в
+поле. Свои `popupIcon`, `clearIcon`, значок
 удаления в `slotProps.chip` и `sx` в `slotProps.paper` по-прежнему можно передать. Цвета — `theme.palette.pne.dropdown`.
 
 ## PneAsyncAutocomplete
@@ -987,7 +1006,6 @@ plain query и контекст запроса:
     loadOptions={(query, {signal}) => api.searchMerchants({query, signal})}
     reloadKey={manager?.id}
     minQueryLength={2}
-    onLoadError={(error, {query, reason}) => reportAutocompleteError(error, query, reason)}
     label="Merchant"
 />
 ```
@@ -1004,9 +1022,9 @@ type PneLoadOptions<T> = (
 
 Новый запрос отменяет предыдущий через `AbortSignal` и дополнительно защищён request ID на случай, если loader
 игнорирует signal. Закрытие и unmount также отменяют активный запрос. Sync throw и rejected Promise переходят в
-одно error-состояние; `AbortError` не вызывает `onLoadError`. `loadErrorText`, `minQueryLengthText`, MUI
+одно error-состояние; `AbortError` ошибкой не считается. `loadErrorText`, `minQueryLengthText`, MUI
 `loadingText` и `noOptionsText` разделяют error/min-query/loading/empty состояния и объявляются assistive
-technology. `keepPreviousOptions` по умолчанию выключен.
+technology. На время новой загрузки прежние варианты из списка убираются.
 
 `open` и `inputValue` поддерживают controlled и uncontrolled режимы с исходными MUI callbacks/reasons.
 Изменение identity `loadOptions` не перезапускает открытый поиск: для реальной зависимости результата от
@@ -1101,7 +1119,7 @@ DOM-позиции или пользовательских/секретных д
 страницы, виды `PneTableViewSelector`, свои кнопки полосы — это маленькие кнопки UI Kit Tertiary: высота 24px,
 квадратные — 24×24, подпись 12/16 Medium цвета Neutral/700 на серой заливке Neutral/100; под указателем подпись
 принимает цвет текста бренда, нажатие темнит заливку, кольцо фокуса стоит внутри кнопки. Группы стоят в
-оболочках высотой 32px со скруглением 8, кольцом 1px и 4px вокруг кнопок и между ними: навигация по страницам
+оболочках высотой 32px со скруглением 8 (у видов — 6, как у вкладок), кольцом 1px и 4px вокруг кнопок и между ними: навигация по страницам
 и размеры страницы — в белой (действия над строками), виды — в серой Neutral/100 (как вкладки). Текущий размер
 страницы залит цветом бренда (UI Kit Primary); выбранный вид — белая кнопка с тенью вкладки, подпись не
 меняется. Диапазон строк («1 - 50») — подпись в виде соседних кнопок. Группы в одной строке стоят через 8px,
@@ -1123,7 +1141,7 @@ Tertiary. `menu` добавляет шеврон 14px, `emphasis='strong'` да�
 
 Заголовок таблицы бывает двух видов, пропс `headerVariant` (UI Kit Cell/Header и Cell/Header-island). `main`
 (по умолчанию) — таблица является главным блоком страницы: строка 40px, 14/20 SemiBold над тонкой линией.
-`island` — на странице несколько таблиц или таблица делит блок с заголовком и другим содержимым: полоса 24px
+`island` — на странице несколько таблиц или таблица делит блок с заголовком и другим содержимым: полоса 32px
 на заливке Neutral/100 со скруглением 4px, текст 12/16 Medium цветом Neutral/700, линии под ней нет. Ячейки
 заголовка (`PneHeaderTableCell`) узнают вид от таблицы сами, им ничего передавать не нужно. Флажок выбора
 страницы выше полосы (36px), поэтому таблице с выбором строк `island` не подходит.
@@ -1830,9 +1848,23 @@ Raw values `ExactCriterionSearchLabelEnum`:
 
 - label trigger: `button[role="combobox"][data-autotest="criterion-label"]`;
 - выбранный raw search label находится в `data-autotest-value` trigger;
-- обычные, numeric, IP и masked inputs используют actual
+- обычные, numeric, IP, masked и request source inputs используют actual
   `input[data-autotest="criterion-input"]`; значение читается из `.value`;
 - country-вариант использует actual combobox `criterion-input/<raw country id>`.
+
+`request_source` — адрес сайта из платёжного запроса (Request source), длина не ограничена. В поиск уходит
+введённое значение как есть. Под полем:
+
+- `criterion-request-source-delay` — задержка данных до 7 минут (`react.searchUI.ordersSearch.requestSource.delay`);
+- `criterion-request-source-hostname`, hostname в `data-autotest-value` — по нему идёт поиск
+  (`react.searchUI.ordersSearch.requestSource.hostname`, `{{hostname}}`);
+- `criterion-request-source-error`, `role="alert"` — в значении нет hostname: ошибка
+  `ORDERS_SEARCH_INVALID_REQUEST_SOURCE` (`react.searchUI.ordersSearch.requestSource.invalid`). `run-search`
+  блокируется сразу, текст виден, когда фокус уходит из поля. Пустое поле — поиск без этого фильтра.
+
+Hostname берётся по правилам сервера: хост URL со схемой `http(s)://` или без неё, без порта, пути, параметров,
+якоря и логина, в нижнем регистре, без `www.` в начале. В нём есть точка и только буквы любых алфавитов, цифры,
+`-`, `_` и точки. Кириллица и punycode друг в друга не переводятся.
 
 Группированный label dialog:
 
@@ -1843,15 +1875,19 @@ Raw values `ExactCriterionSearchLabelEnum`:
 Внутри него:
 
 - семь native disclosure summaries: `criterion-label-group/<main|customer|source-card|destination-card|wire|card-present-api|mobile-api>`;
-- 45 native radio inputs: `criterion-label-option/<raw ORDER_SEARCH_LABEL>`; если хост вернул `false` из
-  `showCMSOrderSearchLabels`, их 43 — без `customer_id` и `merchant_customer_identifier`;
+- 46 native radio inputs: `criterion-label-option/<raw ORDER_SEARCH_LABEL>`; если хост вернул `false` из
+  `showCMSOrderSearchLabels`, их 44 — без `customer_id` и `merchant_customer_identifier`;
 - expanded state группы: `aria-expanded` на `summary` и native `details.open`;
-- выбранное поле: native radio `checked`/Selenium `isSelected()`.
+- выбранное поле: native radio `checked`/Selenium `isSelected()`;
+- поле поиска над списком: `input[data-autotest="criterion-label-search"]`, при открытии курсор стоит в нём и оно
+  пустое. Пока в нём есть текст, в dialog остаются только radio подходящих полей (по названию поля или группы),
+  группы — простые подписи без `summary`, свёрнутые группы тоже отдают свои совпадения; Enter выбирает первое
+  совпадение. Если совпадений нет — `criterion-label-search-empty`.
 
 Selectable raw labels по группам:
 
 - `main`: `merchant_invoice_id`, `order_id`, `processor_order_id`, `purpose`, `transaction_amount`,
-  `session_token`, `batch_id`;
+  `session_token`, `batch_id`, `request_source`;
 - `customer`: `customer_id`, `merchant_customer_identifier`, `customer_phone`, `customer_email`, `customer_ip`,
   `customer_ip_country`, `customer_billing_country`;
 - `source-card`: `source_bank_name`, `source_country`, `source_from_order_id`, `source_bin`,
@@ -2244,11 +2280,9 @@ export const App = () => (
 ### Пропсы `OverlayHost`
 
 - `anchorOrigin` — угол стопки уведомлений, по умолчанию слева внизу; уведомление может задать свой;
-- `maxSnack` — не больше стольких уведомлений сразу (по умолчанию 10): при переполнении самые старые удаляются,
-  а не остаются скрытой очередью;
 - `leftOffset` — отступ левой стопки от края экрана, по умолчанию 24 px; рядом с левым меню Paynet передайте
   `PAYNET_LEFT_MENU_OVERLAY_OFFSET` (16 px, от 1080 px — 64, от 1600 px — 272);
-- `container` — куда рисовать стопки, постоянные оверлеи и панель операций: по умолчанию одним React portal в
+- `container` — куда рисовать стопки и панель операций: по умолчанию одним React portal в
   `document.body`, без обёртки в DOM приложения; можно передать `Element` или функцию, `null` рисует на месте.
   Слой берётся из `theme.zIndex.snackbar` / `theme.zIndex.modal`;
 - `operationCenter` — панель фоновых операций, см. `PneOperationCenter` ниже;
@@ -2258,6 +2292,8 @@ export const App = () => (
 
 - Для уведомлений используйте `overlayActions.showSuccess/showError/showWarning/showInfo`, `showSnackbar` или
   `showUndoSnackbar`; `removeSnackbar(id)` убирает одно уведомление, `clearSnackbars()` — все.
+- На экране не больше 10 уведомлений сразу: при переполнении самые старые удаляются, а не остаются скрытой
+  очередью.
 - `showError` принимает как готовый UI-текст (`{ message }`), так и исходную Paynet/transport ошибку (`{ error }`). Во втором случае библиотека сама разворачивает Paynet v1, Axios/Fetch/Blob payload, переводит `messageId`, показывает `errorId`, `errorI18N` и доступный пользователю `details`.
 - `showUndoSnackbar` возвращает `id` snackbar и добавляет встроенную action-кнопку `Undo` (или ваш `undoLabel`).
 - Уведомление без `autoHideMs` закрывается само через 5000 мс; ошибка (`showError`, `variant: 'error'`)
@@ -2285,46 +2321,6 @@ export const App = () => (
 стоит на страницах: бледная заливка тона в кольце его цвета, отступы 12/16, знак тона 20 px слева, крестик
 24 px. Уведомление добавляет к нему только своё: ширину стопки, тень тоста поверх кольца и полосу таймера;
 действие потребителя встаёт под текстом. Цвета — `theme.palette.pne.toast`, одинаковые для всех скинов.
-
-### Постоянные оверлеи: `PermanentOverlay`
-
-`OverlayHost` рендерит snackbars из `overlayActions` и принимает декларативные постоянные оверлеи через `PermanentOverlay`
-(по одному на слот: `top-left/top-right/bottom-left/bottom-right`).
-```tsx
-import React from 'react'
-import { OverlayHost, PermanentOverlay, PneFloatingActionButtons, overlayActions } from 'pne-ui'
-
-const AppShell = () => (
-    <OverlayHost>
-        <PermanentOverlay
-            id='page-fab'
-            slot='bottom-right'
-            render={() => (
-                <PneFloatingActionButtons
-                    actions={[
-                        {
-                            id: 'save',
-                            label: 'Save',
-                            onClick: () => overlayActions.showSuccess({ message: 'Saved!' }),
-                        },
-                        { id: 'divider', kind: 'divider' },
-                        {
-                            id: 'info',
-                            label: 'Info',
-                            onClick: () => overlayActions.showInfo({ message: 'Something happened' }),
-                        },
-                    ]}
-                />
-            )}
-        />
-        {/* ваш layout, роутер, модалки и т.д. */}
-    </OverlayHost>
-)
-```
-
-- `PermanentOverlay` можно размещать на любом уровне дерева под хостом; последний зарегистрированный в слоте заменяет предыдущий.
-- Слоты фиксированы четырьмя углами; сместить позицию можно через `offset`/`zIndex` пропы на `PermanentOverlay`.
-- По умолчанию слот — `bottom-right`, отступ от краёв 24 px; `render` получает `{breakpoint}`.
 
 ### Панель фоновых операций: `PneOperationCenter`
 
@@ -2734,9 +2730,8 @@ export const TransactionReportFiltersExample = ({
 `OverlayHost` должен быть смонтирован в приложении-хосте.
 
 У высокоуровневого `SearchUI` используются те же `possibleCriteria`,
-`predefinedCriteria`, `initialSearchConditions`, `config` и
-`onValidationChange`; результат для бэкенда передаётся в `searchData` как часть
-`SearchParams`.
+`predefinedCriteria`, `initialSearchConditions` и `config`; результат для бэкенда
+передаётся в `searchData` как часть `SearchParams`.
 
 Выбор в `initialSearchConditions.multigetCriteria` подразумевает свой критерий: он
 активен с первой загрузки и возвращается по «Default». Критерий из `possibleCriteria`
@@ -3247,54 +3242,6 @@ const OwnChip = ({children}: {children: React.ReactNode}) => {
 
 `data-pne-state` на компонентах (`hover`, `pressed`, `focus`, `loading`) закрепляет состояние для образцов
 Storybook; в коде продукта атрибут не задаётся.
-
-## PneFloatingActionButtons
-
-Плавающее меню действий: на десктопе показывает стек FAB над триггером и параллельно меню, на мобильных все
-пункты уходят в меню. Поддерживает экшены, произвольные блоки контента и разделители. По умолчанию мобильным
-считается экран уже 800 px (`mobileBreakpoint`). Когда страница прокручена, над стеком появляется кнопка
-«Scroll to top» (ключ `pne.fab.scrollToTop`).
-
-Ключевые пропы:
-- `actions: PneFabItem[]` — действие `{ id, label, onClick, icon?, disabled?, tooltip?, showInMenu?,
-  showInFabStack? }`, разделитель `{ id, kind: 'divider' }`, произвольный блок `{ id, kind: 'content', node }`.
-  По умолчанию действие стоит и в меню, и в стеке; `showInMenu: false` или `showInFabStack: false` убирает его
-  из одного из них.
-- `mobileBreakpoint` (по умолчанию `800`) — экран уже этой ширины показывает только меню. Значение должно
-  совпадать с одним из шагов `breakpoints` (по умолчанию `360, 640, 800, 1024, 1600, 2500`); промежуточное
-  значение действует как следующий шаг.
-- `breakpoints` — шаги ширины для `mobileBreakpoint`.
-- `position` (`{ bottom?: number; right?: number }`) — смещение от края.
-- `fabLabel` — подсказка и доступное имя триггера (по умолчанию «Actions», ключ `pne.fab.actions`), `fabIcon` —
-  его значок.
-- `bannerText` — необязательный блок внизу меню.
-
-Минимальный пример:
-
-```tsx
-import { PneFloatingActionButtons, overlayActions } from 'pne-ui'
-
-const actions = [
-    { id: 'refresh', label: 'Refresh data', onClick: () => overlayActions.showInfo({ message: 'Refreshed' }) },
-    { id: 'save', label: 'Save', onClick: () => overlayActions.showSuccess({ message: 'Saved' }) },
-    { id: 'divider', kind: 'divider' as const },
-    { id: 'custom', kind: 'content' as const, node: <div style={{ padding: 8 }}>Any JSX here</div> },
-]
-
-export const FabDemo = () => (
-    <PneFloatingActionButtons
-        actions={actions}
-        fabLabel='Actions'
-        bannerText='Page actions'
-        position={{ bottom: 24, right: 24 }}
-        mobileBreakpoint={1024} // мобильный вид до 1024 px
-    />
-)
-```
-
-Поведение по размерам:
-- Ширина ≥ `mobileBreakpoint`: стек FAB над триггером и меню.
-- Ширина < `mobileBreakpoint`: только триггер и меню, стек FAB скрыт.
 
 ## Публикация пакета
 

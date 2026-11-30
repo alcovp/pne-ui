@@ -65,10 +65,16 @@ describe('PneCheckbox (UI Kit look)', () => {
         expect(mixed.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe('M4.75 8 H11.25')
     })
 
+    it('stays as wide as its hit area in a column that stretches its children', () => {
+        const {root} = renderCheckbox(<PneCheckbox aria-label='In a form column' />)
+
+        expect(ruleValue(root, '&', 'width')).toBe('fit-content')
+    })
+
     it('colours the box by UI Kit role through custom properties and the root colour', () => {
         const {root} = renderCheckbox(<PneCheckbox aria-label='Roles' />)
 
-        expect(ruleValue(root, '&', '--pne-checkbox-off-ring')).toBe('#B2B8BF')
+        expect(ruleValue(root, '&', '--pne-checkbox-off-ring')).toBe('#565B61')
         expect(ruleValue(root, '&', '--pne-checkbox-off-fill')).toBe('#F7FBFF')
         expect(ruleValue(root, '&', '--pne-checkbox-on-fill')).toBe('#026FD7')
         expect(ruleValue(root, '&', '--pne-checkbox-on-ring')).toBe('currentColor')
@@ -90,7 +96,7 @@ describe('PneCheckbox (UI Kit look)', () => {
         expect(ruleValue(root, '&[data-pne-state="pressed"]', '--pne-checkbox-on-fill')).toBe('#004B96')
         expect(ruleValue(root, '&[data-pne-error]', '--pne-checkbox-off-ring')).toBe('#CC2538')
         expect(ruleValue(root, '&[data-pne-error]', '--pne-checkbox-on-fill')).toBe('#CC2538')
-        expect(ruleValue(root, '&[data-pne-readonly]', '--pne-checkbox-off-ring')).toBe('#E2E9F0')
+        expect(ruleValue(root, '&[data-pne-readonly]', '--pne-checkbox-off-ring')).toBe('#B2B8BF')
         expect(ruleValue(root, '&[data-pne-readonly]', '--pne-checkbox-off-fill')).toBe('#F0F4F8')
         expect(ruleValue(root, '&[data-pne-readonly]', '--pne-checkbox-on-fill')).toBe('#8D9399')
         expect(ruleValue(root, '&[data-pne-readonly]', 'cursor')).toBe('default')

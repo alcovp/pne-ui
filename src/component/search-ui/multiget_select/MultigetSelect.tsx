@@ -299,7 +299,7 @@ export const MultigetSelectActions = (props: MultigetSelectActionsProps) => {
         <PneModalActions
             sx={sx}
             secondary={
-                <Button size='medium' variant='outlined' onClick={onCancelClick}>
+                <Button size='medium' variant='soft' onClick={onCancelClick}>
                     {t('cancel')}
                 </Button>
             }

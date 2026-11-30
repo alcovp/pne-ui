@@ -100,7 +100,7 @@ export const Default: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
@@ -176,7 +176,7 @@ export const MovableAndResizable: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
@@ -219,7 +219,7 @@ export const Destructive: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
@@ -255,7 +255,7 @@ export const OneLine: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
@@ -287,7 +287,7 @@ export const NoBody: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
@@ -320,12 +320,12 @@ export const Wizard: Story = {
             renderActions={close => (
                 <PneModalActions
                     leading={
-                        <Button size='medium' variant='text' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Назад
                         </Button>
                     }
@@ -355,10 +355,10 @@ const GroupedSecondaryActionsExample = () => (
             <PneModalActions
                 secondary={
                     <>
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Назад
                         </Button>
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Попробовать редактирование
                         </Button>
                     </>
@@ -463,7 +463,7 @@ export const ResponsiveLongLabels: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Вернуться без сохранения
                         </Button>
                     }
@@ -551,7 +551,7 @@ export const MobileLongScroll: Story = {
             renderActions={close => (
                 <PneModalActions
                     secondary={
-                        <Button size='medium' variant='outlined' onClick={close}>
+                        <Button size='medium' variant='soft' onClick={close}>
                             Отмена
                         </Button>
                     }

@@ -5,8 +5,9 @@ import {PNE_DARK_COLORS, PNE_NEUTRAL_RAMP, PNE_STATUS_COLORS, type PneColorMode}
 /**
  * Text field colours by UI Kit (Claude) role: `inputs-fill-*` and `inputs-border-*` per state for
  * the Fill variant (grey box) and the Outlined one (no fill, ring only), plus the value,
- * placeholder and helper text. Only the pointer lightens the fill; a value (`active`: the box holds
- * one and is out of focus), focus and error are told by the ring. The focus ring is the brand step that reads on the page (rule 1).
+ * placeholder and helper text. The grey box loses its fill once it holds a value (`active`: the box
+ * holds one and is out of focus), in focus and in error: those are told by the ring. A disabled box of
+ * either variant is a grey plate. The focus ring is the brand step that reads on the page (rule 1).
  */
 export type PneFieldState = 'default' | 'hover' | 'active' | 'focus' | 'error' | 'disabled'
 
@@ -25,6 +26,8 @@ export type PneFieldPalette = {
         value: string
         placeholder: string
         disabled: string
+        /** The value of a disabled Outlined field: darker than `disabled`, the value is there to be read. */
+        outlinedDisabled: string
         /** The label above the field (PneField); it keeps this colour in error, as in the UI Kit. */
         label: string
         /** A label beside the field or inside it reads as the value does. */
@@ -46,9 +49,9 @@ const createLight = (ramp: PneBrandRamp): PneFieldPalette => {
         fill: {
             default: {fill: n[100], ring: n[100]},
             hover: {fill: n[50], ring: n[200]},
-            active: {fill: n[100], ring: n[500]},
-            focus: {fill: n[100], ring: focus},
-            error: {fill: n[100], ring: error[600]},
+            active: {fill: TRANSPARENT, ring: n[500]},
+            focus: {fill: TRANSPARENT, ring: focus},
+            error: {fill: TRANSPARENT, ring: error[600]},
             disabled: {fill: n[100], ring: n[100]},
         },
         outlined: {
@@ -57,12 +60,13 @@ const createLight = (ramp: PneBrandRamp): PneFieldPalette => {
             active: {fill: n[0], ring: n[500]},
             focus: {fill: n[0], ring: focus},
             error: {fill: n[0], ring: error[600]},
-            disabled: {fill: n[0], ring: n[100]},
+            disabled: {fill: n[100], ring: n[200]},
         },
         text: {
             value: n[900],
             placeholder: n[500],
             disabled: n[400],
+            outlinedDisabled: n[500],
             label: n[700],
             mark: n[900],
         },
@@ -81,9 +85,9 @@ const createDark = (ramp: PneBrandRamp): PneFieldPalette => {
         fill: {
             default: {fill: d.surfaceRaised, ring: d.surfaceRaised},
             hover: {fill: d.surfaceRaised, ring: d.borderDefault},
-            active: {fill: d.surfaceRaised, ring: d.borderControl},
-            focus: {fill: d.surfaceSunken, ring: focus},
-            error: {fill: d.surfaceSunken, ring: error[400]},
+            active: {fill: TRANSPARENT, ring: d.borderControl},
+            focus: {fill: TRANSPARENT, ring: focus},
+            error: {fill: TRANSPARENT, ring: error[400]},
             disabled: {fill: d.surfaceSubtle, ring: d.surfaceSubtle},
         },
         outlined: {
@@ -92,12 +96,13 @@ const createDark = (ramp: PneBrandRamp): PneFieldPalette => {
             active: {fill: TRANSPARENT, ring: d.borderControl},
             focus: {fill: TRANSPARENT, ring: focus},
             error: {fill: TRANSPARENT, ring: error[400]},
-            disabled: {fill: TRANSPARENT, ring: d.surfaceRaised},
+            disabled: {fill: d.surfaceSubtle, ring: d.borderDefault},
         },
         text: {
             value: d.textPrimary,
             placeholder: d.textMuted,
             disabled: d.textDisabled,
+            outlinedDisabled: d.textMuted,
             label: d.textSecondary,
             mark: d.textPrimary,
         },

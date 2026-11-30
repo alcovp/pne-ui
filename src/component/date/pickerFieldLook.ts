@@ -104,8 +104,8 @@ export const pnePickerFieldSx: SxProps<Theme> = theme => {
             color: field.text.placeholder,
         },
         [`& ${BOX}.Mui-disabled ${SECTIONS}, & ${BOX}.Mui-disabled ${SECTIONS} *`]: {
-            color: field.text.disabled,
-            WebkitTextFillColor: field.text.disabled,
+            color: field.text.outlinedDisabled,
+            WebkitTextFillColor: field.text.outlinedDisabled,
         },
         [`& ${BOX} ${BUTTON}`]: {
             borderRadius: '4px',

@@ -57,7 +57,7 @@ describe('MUI ToggleButtonGroup under the pne-ui theme', () => {
         expect(ruleValue(root, '&', 'min-height')).toBe(shell)
         expect(ruleValue(root, '&', 'background-color')).toBe('#F0F4F8')
         expect(ruleValue(root, '&', 'box-shadow')).toBe('inset 0 0 0 1px #E2E9F0')
-        expect(ruleValue(root, '&', 'border-radius')).toBe('8px')
+        expect(ruleValue(root, '&', 'border-radius')).toBe('6px')
         expect(ruleValue(root, '&', 'padding')).toBe('4px')
         expect(ruleValue(root, '&', 'gap')).toBe('4px')
         expect(ruleValue(root, GROUPED, 'height')).toBe(button)

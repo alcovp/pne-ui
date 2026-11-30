@@ -242,7 +242,7 @@ describe('PneTableViewSelector', () => {
         // UI Kit Tabs: a grey shell with 4px around the views and between them.
         expect(groupStyle.gap).toBe('4px')
         expect(groupStyle.padding).toBe('4px')
-        expect(groupStyle.borderRadius).toBe('8px')
+        expect(groupStyle.borderRadius).toBe('6px')
         expect(groupStyle.backgroundColor).toBe('rgb(240, 244, 248)')
         expect(actionsStyle.gap).toBe('4px')
         expect(actionsStyle.height).toBe('32px')

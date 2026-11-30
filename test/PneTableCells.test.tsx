@@ -115,7 +115,8 @@ describe('PneTable cell kinds', () => {
         expect(ruleValue(cell.firstElementChild!, '&', 'gap')).toBe('4px')
         expect(ruleValue(edit, '&', 'width')).toBe('24px')
         expect(ruleValue(edit, '&', 'height')).toBe('24px')
-        expect(ruleValue(edit, '& .MuiSvgIcon-root', 'font-size')).toBe('14px')
+        // A row action draws 16px in the 24px box: the 14px of the small icon action is too fine in a table.
+        expect(ruleValue(edit, '& .MuiSvgIcon-root', 'font-size')).toBe('16px')
         expect(edit.getAttribute('data-pne-tone')).toBe('neutral')
         expect(remove.getAttribute('data-pne-tone')).toBe('danger')
         expect(ruleValue(remove, '&:hover', 'color')).toBe('#B1182C')

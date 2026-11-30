@@ -44,6 +44,16 @@ const ruleValue = (element: HTMLElement, selector: string, property: string): st
 }
 
 describe('MUI IconButton under the pne-ui theme', () => {
+    it('draws a 16px glyph in the small button of a table row, and only there', () => {
+        const small = renderButton({size: 'small'})
+        expect(ruleValue(small.root, '.MuiTableCell-body &', '--pne-icon-size')).toBe('16px')
+        expect(ruleValue(small.root, '.MuiTableCell-body &', 'font-size')).toBe('16px')
+        small.unmount()
+
+        const medium = renderButton({size: 'medium'})
+        expect(ruleValue(medium.root, '.MuiTableCell-body &', '--pne-icon-size')).toBeUndefined()
+    })
+
     it.each([
         {size: undefined, box: '32px', glyph: '16px'},
         {size: 'medium', box: '32px', glyph: '16px'},

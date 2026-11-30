@@ -393,6 +393,7 @@ const ColumnSettingsForm = <TColumn extends PneTableColumnOption>(props: ColumnS
                             size='medium'
                             {...createAutoTestAttributes(COLUMN_SETTINGS_RESET_AUTOTEST_ID)}
                             disabled={saving || resolvedDraft.isDefault}
+                            color='error'
                             onClick={handleReset}
                             variant='text'
                         >
@@ -418,7 +419,7 @@ const ColumnSettingsForm = <TColumn extends PneTableColumnOption>(props: ColumnS
                             {...createAutoTestAttributes(COLUMN_SETTINGS_CANCEL_AUTOTEST_ID)}
                             disabled={saving}
                             onClick={onClose}
-                            variant='outlined'
+                            variant='soft'
                         >
                             {t('pneTable.columnSettings.cancel', {defaultValue: 'Cancel'})}
                         </Button>
