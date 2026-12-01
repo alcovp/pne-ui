@@ -12,3 +12,4 @@ export {
     type PneCopyFeedbackOptions,
     type PneCopyIconProps,
 } from '../component/PneCopyIcon'
+export {PneCopyText, type PneCopyTextProps} from '../component/PneCopyText'

@@ -5,7 +5,7 @@ import PneModal, {type PneModalRootProps} from '../PneModal'
 import {OverlayPortalContainerContext} from './OverlayPortalContainerContext'
 import {PaynetErrorPresentationContext} from './PaynetErrorPresentationContext'
 import type {NormalizedPaynetError, PaynetViolation, PaynetViolationMessageResolver} from './types'
-import {PneCopyIcon, usePneCopyFeedback} from '../PneCopyIcon'
+import {PneCopyText} from '../PneCopyText'
 
 export type PaynetErrorContentProps = {
     error: NormalizedPaynetError
@@ -23,7 +23,6 @@ const LONG_DETAILS_LINE_THRESHOLD = 8
 const DETAILS_PREVIEW_MAX_CHARACTERS = 300
 const DETAILS_PREVIEW_MAX_LINES = 3
 const ERROR_ID_PLACEHOLDER = '{errorId}'
-const TEXT_SELECTION_DRAG_THRESHOLD_PX = 3
 const ERROR_BODY_TEXT_SX = {
     fontSize: 14,
     lineHeight: '20px',
@@ -53,122 +52,25 @@ const createDetailsPreview = (details: string): string => {
     return `${preview.trimEnd()}\n…`
 }
 
-const hasTextSelectionWithin = (element: HTMLElement): boolean => {
-    if (typeof window === 'undefined' || typeof window.getSelection !== 'function') return false
-
-    const selection = window.getSelection()
-    if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false
-
-    for (let index = 0; index < selection.rangeCount; index += 1) {
-        try {
-            if (selection.getRangeAt(index).intersectsNode(element)) return true
-        } catch {
-            // Ignore stale ranges whose nodes were removed between pointerup and click.
-        }
-    }
-
-    return false
-}
-
 const CopyableErrorId = ({errorId}: {errorId: string}) => {
     const {t} = useTranslation()
-    const {copied, copy} = usePneCopyFeedback()
-    const pointerDownPositionRef = React.useRef<{x: number; y: number} | null>(null)
-    const pointerDraggedRef = React.useRef(false)
     const copyLabel = String(t('pne.error.copyErrorId', {defaultValue: 'Copy error ID'}))
-    const copiedLabel = String(t('pne.error.errorIdCopied', {defaultValue: 'Error ID copied'}))
 
-    const handleCopy = () => void copy(errorId)
-
-    const handleMouseDown = (event: React.MouseEvent<HTMLSpanElement>) => {
-        if (event.button !== 0) return
-
-        pointerDownPositionRef.current = {x: event.clientX, y: event.clientY}
-        pointerDraggedRef.current = false
-    }
-
-    const handleMouseMove = (event: React.MouseEvent<HTMLSpanElement>) => {
-        const start = pointerDownPositionRef.current
-        if (!start || (event.buttons & 1) === 0) return
-
-        if (
-            Math.abs(event.clientX - start.x) >= TEXT_SELECTION_DRAG_THRESHOLD_PX ||
-            Math.abs(event.clientY - start.y) >= TEXT_SELECTION_DRAG_THRESHOLD_PX
-        ) {
-            pointerDraggedRef.current = true
-        }
-    }
-
-    const handleActivate = (event: React.MouseEvent<HTMLSpanElement> | React.KeyboardEvent<HTMLSpanElement>) => {
-        const keyboardActivation = event.type === 'keydown' || event.type === 'keyup' || event.detail === 0
-        const suppressPointerCopy =
-            !keyboardActivation && (pointerDraggedRef.current || hasTextSelectionWithin(event.currentTarget))
-
-        pointerDownPositionRef.current = null
-        pointerDraggedRef.current = false
-
-        if (suppressPointerCopy) return
-        void handleCopy()
-    }
-
+    // The id copies like every value of the system (PneCopyText); inside the sentence it wraps with the words.
     return (
-        <ButtonBase
-            aria-label={copied ? copiedLabel : `${copyLabel}: ${errorId}`}
-            aria-live='polite'
-            component='span'
-            data-copy-state={copied ? 'copied' : 'idle'}
+        <PneCopyText
+            value={errorId}
+            inline
+            iconSize={14}
+            aria-label={`${copyLabel}: ${errorId}`}
             data-name='copy-error-id'
-            disableRipple
-            onClick={handleActivate}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={() => {
-                pointerDownPositionRef.current = null
-            }}
-            title={copied ? copiedLabel : copyLabel}
             sx={{
-                borderRadius: 0.5,
-                color: 'inherit',
-                display: 'inline',
-                fontSize: 'inherit',
-                lineHeight: 'inherit',
-                mx: 0.25,
-                px: 0.25,
-                userSelect: 'text',
-                verticalAlign: 'baseline',
-                '&:hover': {
-                    bgcolor: 'action.hover',
-                },
-                '&.Mui-focusVisible': {
-                    outline: '2px solid currentColor',
-                    outlineOffset: 1,
-                },
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                fontWeight: 600,
+                overflowWrap: 'anywhere',
+                wordBreak: 'break-all',
             }}
-        >
-            <Box
-                component='span'
-                data-name='error-id-value'
-                sx={{
-                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                    fontWeight: 600,
-                    overflowWrap: 'anywhere',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                    wordBreak: 'break-all',
-                }}
-            >
-                {errorId.slice(0, -1)}
-                <Box component='span' data-name='error-id-tail' sx={{whiteSpace: 'nowrap'}}>
-                    {errorId.slice(-1)}
-                    <PneCopyIcon
-                        copied={copied}
-                        size={14}
-                        data-name={copied ? 'error-id-copied-icon' : 'error-id-copy-icon'}
-                        sx={{ml: 0.375, verticalAlign: '-2px'}}
-                    />
-                </Box>
-            </Box>
-        </ButtonBase>
+        />
     )
 }
 

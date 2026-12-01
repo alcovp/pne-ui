@@ -1,12 +1,12 @@
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward'
-import {Box, ButtonBase, IconButton, Stack, Tooltip} from '@mui/material'
+import {Box, IconButton, Stack, Tooltip} from '@mui/material'
 import {type Theme, ThemeProvider, useTheme} from '@mui/material/styles'
 import * as React from 'react'
 
 import {pneActionSpacing} from '../actionSpacing'
 import {createAutoTestAttributes} from './AutoTestAttribute'
 import {PneBreadcrumbs, type PneBreadcrumbItem} from './PneBreadcrumbs'
-import {PneCopyIcon, usePneCopyFeedback} from './PneCopyIcon'
+import {PneCopyText} from './PneCopyText'
 
 /** CSS custom property on `<html>` with the height of the sticky page header, for what sticks under it. */
 export const PNE_PAGE_HEADER_HEIGHT_VARIABLE = '--pne-page-header-height'
@@ -165,54 +165,33 @@ type EntityLabelProps = {
     labels: PnePageHeaderLabels
 }
 
-const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => {
-    // No snackbar for a copy that worked: the icon that was clicked turns into a check.
-    const {copied, copy} = usePneCopyFeedback({failureMessage: labels.copyFailed})
-
-    return (
-        <Box component='span' sx={{alignItems: 'center', display: 'inline-flex', gap: '8px', minWidth: 0}}>
-            {copyable ? (
-                <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
-                    <ButtonBase
-                        disableRipple
-                        onClick={() => void copy(entity.id)}
-                        {...createAutoTestAttributes('copy-entity-id')}
-                        sx={{
-                            alignItems: 'center',
-                            borderRadius: '4px',
-                            color: 'primary.main',
-                            display: 'inline-flex',
-                            flexShrink: 0,
-                            font: 'inherit',
-                            fontWeight: 400,
-                            gap: '4px',
-                            '&.Mui-focusVisible': {
-                                outline: '2px solid',
-                                outlineColor: 'primary.main',
-                                outlineOffset: '2px',
-                            },
-                        }}
-                    >
-                        <PneCopyIcon copied={copied} />
-                        {entity.id}
-                    </ButtonBase>
-                </Tooltip>
-            ) : (
-                <Box component='span' sx={{flexShrink: 0, fontWeight: 400}}>
-                    {entity.id}
-                </Box>
-            )}
-            {entity.name && (
-                <Box
-                    component='span'
-                    sx={{minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
-                >
-                    {entity.name}
-                </Box>
-            )}
-        </Box>
-    )
-}
+const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => (
+    <Box component='span' sx={{alignItems: 'center', display: 'inline-flex', gap: '8px', minWidth: 0}}>
+        {copyable ? (
+            // The id copies like every value of the system (PneCopyText): no snackbar, the icon turns into a check.
+            <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
+                <PneCopyText
+                    value={entity.id}
+                    failureMessage={labels.copyFailed}
+                    {...createAutoTestAttributes('copy-entity-id')}
+                    sx={{color: 'primary.main', flexShrink: 0, fontWeight: 400}}
+                />
+            </Tooltip>
+        ) : (
+            <Box component='span' sx={{flexShrink: 0, fontWeight: 400}}>
+                {entity.id}
+            </Box>
+        )}
+        {entity.name && (
+            <Box
+                component='span'
+                sx={{minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
+            >
+                {entity.name}
+            </Box>
+        )}
+    </Box>
+)
 
 type EntityLinkProps = {
     link: NonNullable<PnePageHeaderEntity['link']>

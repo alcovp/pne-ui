@@ -11,6 +11,7 @@
   - `search-ui/`: the filter panel (`filters/`), the entity picker (`multiget_select/`) and `SearchUI`, which joins the panel to a table.
   - `non-abstract-entity-selector/`, `PneBreadcrumbs`, `PnePageHeader` (the page header over the breadcrumbs).
   - `PneCopyIcon` with `usePneCopyFeedback`: a copy answered in place (a check for a moment), no snackbar.
+  - `PneCopyText`: the one copyable value (icon before it, the whole value clickable, a selection does not copy).
 - `src/stories`: one block per component, `pne-ui/<Component>`.
 - `test/` (Jest), `type-tests/` (compile-only contracts of the public API), `test-release/` (the release scripts, `node --test`).
 - `scripts/`: the release, `storybook:check` and `usage:map`. `.storybook/`: the test skins (`skins.ts`) and the page the stories stand on (`hostPage.tsx`).

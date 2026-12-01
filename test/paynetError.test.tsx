@@ -548,19 +548,20 @@ describe('structured overlay errors', () => {
             )
         })
         expect(document.querySelector('[data-name="error-id"]')).toBeNull()
-        const errorId = document.querySelector<HTMLElement>('[data-name="error-id-value"]')!
         const copyControl = document.querySelector<HTMLElement>('[data-name="copy-error-id"]')!
         expect(copyControl.tagName).toBe('SPAN')
         expect(copyControl.getAttribute('role')).toBe('button')
+        expect(copyControl.getAttribute('data-pne-copy-text')).toBe('true')
         expect(copyControl.tabIndex).toBe(0)
         expect(window.getComputedStyle(copyControl).display).toBe('inline')
         expect(window.getComputedStyle(copyControl).userSelect).toBe('text')
-        expect(window.getComputedStyle(errorId).textDecoration).toBe('underline')
-        expect(window.getComputedStyle(errorId).overflowWrap).toBe('anywhere')
-        expect(window.getComputedStyle(errorId).wordBreak).toBe('break-all')
-        expect(
-            window.getComputedStyle(document.querySelector<HTMLElement>('[data-name="error-id-tail"]')!).whiteSpace,
-        ).toBe('nowrap')
+        expect(window.getComputedStyle(copyControl).overflowWrap).toBe('anywhere')
+        expect(window.getComputedStyle(copyControl).wordBreak).toBe('break-all')
+        // The icon stands before the id and keeps its first character with it, so a wrap never leaves it alone.
+        const head = copyControl.querySelector<HTMLElement>('[data-pne-copy-text-value] > span')!
+        expect(window.getComputedStyle(head).whiteSpace).toBe('nowrap')
+        expect(head.firstElementChild?.getAttribute('data-pne-copy-icon')).toBe('true')
+        expect(head.textContent).toBe('s')
 
         jest.useFakeTimers()
         const copyButton = screen.getByRole('button', {name: 'Copy error ID: substituted-9'})
@@ -572,15 +573,14 @@ describe('structured overlay errors', () => {
 
         expect(clipboardWriteText).toHaveBeenCalledWith('substituted-9')
         expect(copyButton.getAttribute('data-copy-state')).toBe('copied')
-        expect(copyButton.getAttribute('aria-label')).toBe('Error ID copied')
-        expect(copyButton.querySelector('[data-name="error-id-copied-icon"]')).not.toBeNull()
+        expect(copyButton.querySelector('[data-pne-copy-icon][data-copied="true"]')).not.toBeNull()
 
         act(() => {
             jest.advanceTimersByTime(PNE_COPY_FEEDBACK_MS)
         })
 
         expect(copyButton.getAttribute('data-copy-state')).toBe('idle')
-        expect(copyButton.querySelector('[data-name="error-id-copy-icon"]')).not.toBeNull()
+        expect(copyButton.querySelector('[data-pne-copy-icon]:not([data-copied])')).not.toBeNull()
     })
 
     it('keeps the inline error id selectable as part of the complete error message', async () => {
@@ -648,7 +648,7 @@ describe('structured overlay errors', () => {
         })
 
         const copyControl = await screen.findByRole('button', {name: 'Copy error ID: dragged-error-id'})
-        const errorId = document.querySelector<HTMLElement>('[data-name="error-id-value"]')!
+        const errorId = copyControl.querySelector<HTMLElement>('[data-pne-copy-text-value]')!
         const selection = window.getSelection()!
         const range = document.createRange()
         range.selectNodeContents(errorId)

@@ -204,9 +204,17 @@ id и имя: id копируется по клику, если крошка н�
 
 Копирование отвечает на месте, а не снекбаром: `PneCopyIcon` на `PNE_COPY_FEEDBACK_MS` (1,5 с) становится зелёной
 галочкой и возвращается обратно. `usePneCopyFeedback` копирует текст и держит `copied`; снекбар с `failureMessage`
-появляется, только если буфер обмена отказал. Так копируют ID в шапке и ID ошибки.
+появляется, только если буфер обмена отказал.
+
+Значение, которое копируют кликом, — всегда `PneCopyText`, как поля страницы заказа: значок перед значением, клик
+принимает всё значение, под указателем значок темнеет, клик после выделения текста ничего не копирует, Enter и пробел
+копируют. В строке «подпись — значение» растяните его на всю ячейку (`sx={{display: 'flex', width: '100%'}}`), внутри
+предложения — `inline`. Так копируют ID в шапке и ID ошибки. Кнопка с надписью («Copy to clipboard») остаётся кнопкой
+с `PneCopyIcon` в `startIcon`:
 
 ```tsx
+<PneCopyText value={login} failureMessage={t('react.textCopyFailed')} />
+
 const {copied, copy} = usePneCopyFeedback({failureMessage: t('react.textCopyFailed')})
 
 <Button startIcon={<PneCopyIcon copied={copied} />} onClick={() => void copy(template)}>
