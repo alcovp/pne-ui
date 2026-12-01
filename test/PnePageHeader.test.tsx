@@ -154,6 +154,54 @@ describe('PnePageHeader', () => {
         expect(within(navigation).getByText('Properties').closest('[aria-current="page"]')).not.toBeNull()
     })
 
+    it('answers a copy in the icon itself, a check for 1.5 s, and raises a message only when the clipboard refuses', async () => {
+        jest.useFakeTimers()
+        const writeText = jest.fn(() => Promise.resolve())
+        Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})
+        const overlay = jest.requireActual('../src/component/overlay/overlayStore').overlayActions
+        const showInfo = jest.spyOn(overlay, 'showInfo').mockImplementation(() => undefined)
+        const showTransientError = jest.spyOn(overlay, 'showTransientError').mockImplementation(() => undefined)
+        const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
+        try {
+            render(
+                <PnePageHeader
+                    breadcrumbs={gateTrail}
+                    entity={{crumbId: 'gate', id: '311056', name: 'Gate name'}}
+                    labels={{breadcrumbs: 'Path', copyFailed: 'Failed to copy text'}}
+                />,
+            )
+            const navigation = screen.getByRole('navigation', {name: 'Path'})
+            const icon = () => navigation.querySelector('[data-pne-copy-icon="true"]') as HTMLElement
+            expect(icon().getAttribute('data-copied')).toBeNull()
+
+            await act(async () => {
+                fireEvent.click(navigation.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement)
+            })
+            expect(writeText).toHaveBeenCalledWith('311056')
+            expect(icon().getAttribute('data-copied')).toBe('true')
+            expect(showInfo).not.toHaveBeenCalled()
+
+            await act(async () => {
+                jest.advanceTimersByTime(1500)
+            })
+            expect(icon().getAttribute('data-copied')).toBeNull()
+
+            writeText.mockImplementation(() => Promise.reject(new Error('denied')))
+            Object.defineProperty(document, 'execCommand', {configurable: true, value: () => false})
+            await act(async () => {
+                fireEvent.click(navigation.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement)
+            })
+            expect(icon().getAttribute('data-copied')).toBeNull()
+            expect(showTransientError).toHaveBeenCalledWith({message: 'Failed to copy text'})
+        } finally {
+            showInfo.mockRestore()
+            showTransientError.mockRestore()
+            if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
+            else delete (document as {execCommand?: unknown}).execCommand
+            jest.useRealTimers()
+        }
+    })
+
     it("copies the id from an entity's crumb in the middle of the trail when the entity has no page to link to", async () => {
         const writeText = jest.fn(() => Promise.resolve())
         Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})

@@ -35,7 +35,12 @@ const gateEntity = {
     name: 'Visa EUR 3DS gate',
 }
 
-const labels = {breadcrumbs: 'Page path', copied: 'Text copied!', copy: 'Copy to clipboard', more: 'More pages'}
+const labels = {
+    breadcrumbs: 'Page path',
+    copyFailed: 'Failed to copy text',
+    copy: 'Copy to clipboard',
+    more: 'More pages',
+}
 
 const meta = {
     title: 'pne-ui/PnePageHeader',
