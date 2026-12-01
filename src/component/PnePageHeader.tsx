@@ -26,7 +26,7 @@ export const PAYNET_LEFT_MENU_PAGE_HEADER_INSET = {maxWidth: 1080, inset: 56} as
 export type PnePageHeaderEntity = {
     /** `id` of the crumb in `breadcrumbs` that stands for the entity; it shows the entity's id and name. */
     crumbId: string
-    /** Shown in the crumb. On the entity's own page, where its crumb is the last one, a click copies it. */
+    /** Shown in the crumb; a click copies it, unless the crumb is a link (to the entity's page, on its tabs). */
     id: string
     name?: string
     /** A small ↗ right after the entity's crumb, e.g. to the entity's orders. */
@@ -266,11 +266,11 @@ export const PnePageHeader = ({
         if (!entity) {
             return breadcrumbs
         }
-        return breadcrumbs.map((item, index) => {
+        return breadcrumbs.map(item => {
             if (item.id !== entity.crumbId) {
                 return item
             }
-            const copyable = index === breadcrumbs.length - 1 && item.type === 'text'
+            const copyable = item.type === 'text'
             return {
                 ...item,
                 label: <EntityLabel entity={entity} copyable={copyable} labels={labels} />,

@@ -154,6 +154,39 @@ describe('PnePageHeader', () => {
         expect(within(navigation).getByText('Properties').closest('[aria-current="page"]')).not.toBeNull()
     })
 
+    it("copies the id from an entity's crumb in the middle of the trail when the entity has no page to link to", async () => {
+        const writeText = jest.fn(() => Promise.resolve())
+        Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})
+        const cmsTrail: readonly PneBreadcrumbItem[] = [
+            {href: '/paynet-ui/react-settings', id: 'settings', label: 'Settings', type: 'link'},
+            {
+                href: '/paynet-ui/settings/customer-management/list',
+                id: 'cms',
+                label: 'Customer management',
+                type: 'link',
+            },
+            {id: 'merchant', label: 'Merchant', type: 'text'},
+            {id: 'customers', label: 'Customers', type: 'text'},
+        ]
+
+        render(
+            <PnePageHeader
+                breadcrumbs={cmsTrail}
+                entity={{crumbId: 'merchant', id: '2692', name: 'Shop'}}
+                labels={{breadcrumbs: 'Path'}}
+            />,
+        )
+
+        const copyButton = screen
+            .getByRole('navigation', {name: 'Path'})
+            .querySelector('[data-autotest="copy-entity-id"]') as HTMLElement
+        expect(copyButton.textContent).toBe('2692')
+        await act(async () => {
+            fireEvent.click(copyButton)
+        })
+        expect(writeText).toHaveBeenCalledWith('2692')
+    })
+
     it('publishes its height for what sticks under it, 0 when it scrolls with the page', () => {
         const html = document.documentElement
         const {rerender, unmount} = render(<PnePageHeader breadcrumbs={listTrail} />)
