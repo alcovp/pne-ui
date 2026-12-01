@@ -4,3 +4,11 @@ export {
     type AutoTestValue,
 } from '../component/AutoTestAttribute'
 export {default as CustomIconWrapper} from '../component/CustomIconWrapper'
+export {
+    PNE_COPY_FEEDBACK_MS,
+    PneCopyIcon,
+    usePneCopyFeedback,
+    type PneCopyFeedback,
+    type PneCopyFeedbackOptions,
+    type PneCopyIconProps,
+} from '../component/PneCopyIcon'

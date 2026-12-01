@@ -200,6 +200,20 @@ id и имя: id копируется по клику, если крошка н�
 
 `AppLink` — ссылка приложения (обёртка над ссылкой его роутера); в `pne-ui` такого компонента нет.
 
+## Копирование
+
+Копирование отвечает на месте, а не снекбаром: `PneCopyIcon` на `PNE_COPY_FEEDBACK_MS` (1,5 с) становится зелёной
+галочкой и возвращается обратно. `usePneCopyFeedback` копирует текст и держит `copied`; снекбар с `failureMessage`
+появляется, только если буфер обмена отказал. Так копируют ID в шапке и ID ошибки.
+
+```tsx
+const {copied, copy} = usePneCopyFeedback({failureMessage: t('react.textCopyFailed')})
+
+<Button startIcon={<PneCopyIcon copied={copied} />} onClick={() => void copy(template)}>
+    {t('react.copyToClipboard')}
+</Button>
+```
+
 ## Кнопка
 
 Своего компонента кнопки в `pne-ui` нет. Кнопка — это `Button` из `@mui/material`: тема `createPneTheme`

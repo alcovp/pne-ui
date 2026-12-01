@@ -1,13 +1,11 @@
 import React from 'react'
-import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined'
-import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined'
 import {AlertTitle, Box, ButtonBase, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import PneModal, {type PneModalRootProps} from '../PneModal'
 import {OverlayPortalContainerContext} from './OverlayPortalContainerContext'
 import {PaynetErrorPresentationContext} from './PaynetErrorPresentationContext'
 import type {NormalizedPaynetError, PaynetViolation, PaynetViolationMessageResolver} from './types'
-import {copyTextToClipboard} from '../copyTextToClipboard'
+import {PneCopyIcon, usePneCopyFeedback} from '../PneCopyIcon'
 
 export type PaynetErrorContentProps = {
     error: NormalizedPaynetError
@@ -25,7 +23,6 @@ const LONG_DETAILS_LINE_THRESHOLD = 8
 const DETAILS_PREVIEW_MAX_CHARACTERS = 300
 const DETAILS_PREVIEW_MAX_LINES = 3
 const ERROR_ID_PLACEHOLDER = '{errorId}'
-const COPY_FEEDBACK_DURATION_MS = 2000
 const TEXT_SELECTION_DRAG_THRESHOLD_PX = 3
 const ERROR_BODY_TEXT_SX = {
     fontSize: 14,
@@ -75,29 +72,13 @@ const hasTextSelectionWithin = (element: HTMLElement): boolean => {
 
 const CopyableErrorId = ({errorId}: {errorId: string}) => {
     const {t} = useTranslation()
-    const [copied, setCopied] = React.useState(false)
-    const mountedRef = React.useRef(true)
-    const resetTimerRef = React.useRef<number | undefined>(undefined)
+    const {copied, copy} = usePneCopyFeedback()
     const pointerDownPositionRef = React.useRef<{x: number; y: number} | null>(null)
     const pointerDraggedRef = React.useRef(false)
     const copyLabel = String(t('pne.error.copyErrorId', {defaultValue: 'Copy error ID'}))
     const copiedLabel = String(t('pne.error.errorIdCopied', {defaultValue: 'Error ID copied'}))
 
-    React.useEffect(() => {
-        mountedRef.current = true
-        return () => {
-            mountedRef.current = false
-            if (resetTimerRef.current !== undefined) window.clearTimeout(resetTimerRef.current)
-        }
-    }, [])
-
-    const handleCopy = async () => {
-        if (!(await copyTextToClipboard(errorId)) || !mountedRef.current) return
-
-        setCopied(true)
-        if (resetTimerRef.current !== undefined) window.clearTimeout(resetTimerRef.current)
-        resetTimerRef.current = window.setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
-    }
+    const handleCopy = () => void copy(errorId)
 
     const handleMouseDown = (event: React.MouseEvent<HTMLSpanElement>) => {
         if (event.button !== 0) return
@@ -179,17 +160,12 @@ const CopyableErrorId = ({errorId}: {errorId: string}) => {
                 {errorId.slice(0, -1)}
                 <Box component='span' data-name='error-id-tail' sx={{whiteSpace: 'nowrap'}}>
                     {errorId.slice(-1)}
-                    {copied ? (
-                        <CheckOutlinedIcon
-                            data-name='error-id-copied-icon'
-                            sx={{color: 'success.main', fontSize: 15, ml: 0.375, verticalAlign: '-2px'}}
-                        />
-                    ) : (
-                        <ContentCopyOutlinedIcon
-                            data-name='error-id-copy-icon'
-                            sx={{fontSize: 14, ml: 0.375, verticalAlign: '-2px'}}
-                        />
-                    )}
+                    <PneCopyIcon
+                        copied={copied}
+                        size={14}
+                        data-name={copied ? 'error-id-copied-icon' : 'error-id-copy-icon'}
+                        sx={{ml: 0.375, verticalAlign: '-2px'}}
+                    />
                 </Box>
             </Box>
         </ButtonBase>

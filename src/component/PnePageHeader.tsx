@@ -5,9 +5,8 @@ import * as React from 'react'
 
 import {pneActionSpacing} from '../actionSpacing'
 import {createAutoTestAttributes} from './AutoTestAttribute'
-import {copyTextToClipboard} from './copyTextToClipboard'
-import {overlayActions} from './overlay/overlayStore'
 import {PneBreadcrumbs, type PneBreadcrumbItem} from './PneBreadcrumbs'
+import {PneCopyIcon, usePneCopyFeedback} from './PneCopyIcon'
 
 /** CSS custom property on `<html>` with the height of the sticky page header, for what sticks under it. */
 export const PNE_PAGE_HEADER_HEIGHT_VARIABLE = '--pne-page-header-height'
@@ -160,103 +159,6 @@ const CompactControls = ({children}: {children: React.ReactNode}) => {
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
 }
 
-/** How long the copy icon stays a check mark before it turns back, as on the order page. */
-const COPY_FEEDBACK_MS = 1500
-const COPY_POP_MS = 220
-const COPY_SETTLE_MS = 180
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
-// The order page's check: #2BA55D in the light theme, the theme's light success green in the dark one.
-const copySuccessColor = (theme: Theme) => (theme.palette.mode === 'light' ? '#2BA55D' : theme.palette.success.light)
-
-/** The copy glyph of the order page (UI Kit): two cards, the one behind at 40%. */
-const CopyGlyph = () => (
-    <svg width={16} height={16} viewBox='0 0 16 16' fill='none' aria-hidden='true'>
-        <path
-            d='M10.6663 8.5987V11.3987C10.6663 13.732 9.73301 14.6654 7.39967 14.6654H4.59967C2.26634 14.6654 1.33301 13.732 1.33301 11.3987V8.5987C1.33301 6.26536 2.26634 5.33203 4.59967 5.33203H7.39967C9.73301 5.33203 10.6663 6.26536 10.6663 8.5987Z'
-            stroke='currentColor'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-        />
-        <path
-            opacity={0.4}
-            d='M14.6663 4.5987V7.3987C14.6663 9.73203 13.733 10.6654 11.3997 10.6654H10.6663V8.5987C10.6663 6.26536 9.73301 5.33203 7.39967 5.33203H5.33301V4.5987C5.33301 2.26536 6.26634 1.33203 8.59967 1.33203H11.3997C13.733 1.33203 14.6663 2.26536 14.6663 4.5987Z'
-            stroke='currentColor'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-        />
-    </svg>
-)
-
-const CheckGlyph = () => (
-    <svg width={16} height={16} viewBox='0 0 16 16' aria-hidden='true'>
-        <path
-            fillRule='evenodd'
-            clipRule='evenodd'
-            d='M15.74 2.67347L5.74002 13.6735C5.55606 13.8758 5.29726 13.994 5.02386 14.0005C4.75047 14.007 4.48634 13.9013 4.29297 13.7079L0.292969 9.7079L1.70718 8.29369L4.9656 11.5521L14.2601 1.32812L15.74 2.67347Z'
-            fill='currentColor'
-        />
-    </svg>
-)
-
-/**
- * The copy icon answers the click in place, as on the order page: it turns into a check that pops in, and turns
- * back with a shorter settle when the time is up. Only transform moves, so a paused animation never hides it.
- */
-const CopyFeedbackIcon = ({copied}: {copied: boolean}) => {
-    const [settling, setSettling] = React.useState(false)
-    const previousRef = React.useRef(copied)
-
-    React.useEffect(() => {
-        const reverted = previousRef.current && !copied
-        previousRef.current = copied
-        if (!reverted) {
-            return
-        }
-        setSettling(true)
-        const timeout = setTimeout(() => setSettling(false), COPY_SETTLE_MS)
-        return () => clearTimeout(timeout)
-    }, [copied])
-
-    return (
-        <Box
-            component='span'
-            data-pne-copy-icon='true'
-            data-copied={copied ? 'true' : undefined}
-            sx={theme => ({
-                alignItems: 'center',
-                display: 'inline-flex',
-                flexShrink: 0,
-                height: 16,
-                justifyContent: 'center',
-                width: 16,
-                ...(copied
-                    ? {
-                          animation: `pnePageHeaderCopyPop ${COPY_POP_MS}ms ease-out`,
-                          color: copySuccessColor(theme),
-                          '@keyframes pnePageHeaderCopyPop': {
-                              '0%': {transform: 'scale(0.6)'},
-                              '60%': {transform: 'scale(1.15)'},
-                              '100%': {transform: 'scale(1)'},
-                          },
-                          [REDUCED_MOTION]: {animation: 'none'},
-                      }
-                    : settling
-                      ? {
-                            animation: `pnePageHeaderCopySettle ${COPY_SETTLE_MS}ms ease-out`,
-                            '@keyframes pnePageHeaderCopySettle': {
-                                '0%': {transform: 'scale(0.85)'},
-                                '100%': {transform: 'scale(1)'},
-                            },
-                            [REDUCED_MOTION]: {animation: 'none'},
-                        }
-                      : {}),
-            })}
-        >
-            {copied ? <CheckGlyph /> : <CopyGlyph />}
-        </Box>
-    )
-}
-
 type EntityLabelProps = {
     entity: PnePageHeaderEntity
     copyable: boolean
@@ -264,21 +166,8 @@ type EntityLabelProps = {
 }
 
 const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => {
-    const [copied, setCopied] = React.useState(false)
-    const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-    React.useEffect(() => () => clearTimeout(resetTimeoutRef.current), [])
-
-    // No snackbar for a copy that worked: the icon that was clicked says so. Only a refusal, which nothing
-    // else would show, raises one.
-    const copy = async () => {
-        if (await copyTextToClipboard(entity.id)) {
-            clearTimeout(resetTimeoutRef.current)
-            setCopied(true)
-            resetTimeoutRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
-        } else if (labels.copyFailed) {
-            overlayActions.showTransientError({message: labels.copyFailed})
-        }
-    }
+    // No snackbar for a copy that worked: the icon that was clicked turns into a check.
+    const {copied, copy} = usePneCopyFeedback({failureMessage: labels.copyFailed})
 
     return (
         <Box component='span' sx={{alignItems: 'center', display: 'inline-flex', gap: '8px', minWidth: 0}}>
@@ -286,7 +175,7 @@ const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => {
                 <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
                     <ButtonBase
                         disableRipple
-                        onClick={() => void copy()}
+                        onClick={() => void copy(entity.id)}
                         {...createAutoTestAttributes('copy-entity-id')}
                         sx={{
                             alignItems: 'center',
@@ -304,7 +193,7 @@ const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => {
                             },
                         }}
                     >
-                        <CopyFeedbackIcon copied={copied} />
+                        <PneCopyIcon copied={copied} />
                         {entity.id}
                     </ButtonBase>
                 </Tooltip>

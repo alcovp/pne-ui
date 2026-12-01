@@ -1,7 +1,7 @@
 import * as React from 'react'
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 
-import {normalizePaynetError, OverlayHost, overlayActions, useOverlayStore} from '../src'
+import {normalizePaynetError, OverlayHost, overlayActions, PNE_COPY_FEEDBACK_MS, useOverlayStore} from '../src'
 import {resetOverlayRuntimeForTests} from '../src/component/overlay/overlayRuntime'
 
 const translations: Record<string, string> = {
@@ -576,7 +576,7 @@ describe('structured overlay errors', () => {
         expect(copyButton.querySelector('[data-name="error-id-copied-icon"]')).not.toBeNull()
 
         act(() => {
-            jest.advanceTimersByTime(2000)
+            jest.advanceTimersByTime(PNE_COPY_FEEDBACK_MS)
         })
 
         expect(copyButton.getAttribute('data-copy-state')).toBe('idle')
@@ -702,7 +702,7 @@ describe('structured overlay errors', () => {
             await Promise.resolve()
         })
 
-        expect(setTimeoutSpy).not.toHaveBeenCalledWith(expect.any(Function), 2000)
+        expect(setTimeoutSpy).not.toHaveBeenCalledWith(expect.any(Function), PNE_COPY_FEEDBACK_MS)
         setTimeoutSpy.mockRestore()
     })
 
