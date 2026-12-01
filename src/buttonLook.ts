@@ -171,6 +171,9 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
             display: 'inline-flex',
             marginBottom: iconBlock,
             marginTop: iconBlock,
+            // An SvgIcon takes its size from this variable of the theme (`--pne-icon-size`, iconButtonLook.ts):
+            // the icons of pne-ui (PneAddIcon and the rest) follow the button as a bare svg does.
+            '--pne-icon-size': `${config.icon}px`,
         },
         '&&& .MuiButton-startIcon': startSlot,
         '&&& .MuiButton-endIcon': endSlot,

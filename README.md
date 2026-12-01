@@ -252,6 +252,36 @@ import {Button} from '@mui/material'
 (`PneModalActions`, выпадающая панель со своими кнопками). Это серая плашка без рамки рядом с основной
 `contained`; `outlined` в окне не используется. Reset в окне стоит слева (`leading`) — `text` с `color="error"`.
 
+### Главное действие, значок и подпись
+
+На странице одна `contained` — её главное действие, в шапке последней справа. Вторая кнопка шапки рядом с ней —
+`outlined` (Import рядом с Add, выпадашка Actions рядом с Edit); действия в секциях, таблицах и панелях — `soft`.
+
+Значок говорит, что кнопка делает с объектом: добавляет, меняет, убирает, выносит из системы, вносит в неё, ведёт в
+другое место или назад. Кнопка, которая решает форму (Save, Cancel, Create, Apply), значка не имеет.
+
+| Действие | Значок |
+|---|---|
+| добавить: новая запись списка, строка, критерий | `PneAddIcon` |
+| редактировать | `PneEditIcon` |
+| удалить, убрать | `PneDeleteIcon` |
+| экспорт, скачать | `PneExportIcon` |
+| импорт, загрузить | `PneImportIcon` |
+| копировать | `PneCopyIcon` |
+| открыть в другом месте | `PneLinkOutIcon`, справа |
+| назад | `PneBackIcon` |
+| открыть выпадающий список | `PneChevronDownIcon`, справа |
+
+Значок стоит слева (`startIcon`), если в таблице не сказано иное. Значки — только эти, из набора UI Kit: Material
+и символы («+», «↗») в кнопку не ставятся. Подпись — глагол, одно-два слова, заглавная только первая буква. Кнопка
+создания на списке — `contained` с `PneAddIcon` и подписью `Add <сущность>` (`Add gate`, `Add merchant`); `Create` —
+подпись отправки формы создания.
+
+```tsx
+<Button variant='contained' startIcon={<PneAddIcon />}>Add gate</Button>
+<Button variant='outlined' endIcon={<PneChevronDownIcon />}>Actions</Button>
+```
+
 `soft` — четвёртый вариант, его добавляют типы `pne-ui`. Как и в MUI, кнопка без `variant` — `text`:
 главному действию `variant="contained"` пишется явно. Пара, которой в UI Kit нет (`outlined` + `error`,
 `contained` + `success`), рисуется как её `variant` в основном цвете. Цветов `secondary` и `info` у кнопки

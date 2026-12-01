@@ -13,3 +13,12 @@ export {
     type PneCopyIconProps,
 } from '../component/PneCopyIcon'
 export {PneCopyText, type PneCopyTextProps} from '../component/PneCopyText'
+export {
+    PneAddIcon,
+    PneBackIcon,
+    PneDeleteIcon,
+    PneEditIcon,
+    PneExportIcon,
+    PneImportIcon,
+    PneLinkOutIcon,
+} from '../component/PneActionIcons'
