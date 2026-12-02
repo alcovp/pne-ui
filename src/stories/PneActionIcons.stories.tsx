@@ -13,7 +13,6 @@ import {
     PneImportIcon,
     PneLinkOutIcon,
     PnePasteIcon,
-    PneSearchIcon,
 } from '../index'
 
 const meta: Meta = {
@@ -66,7 +65,7 @@ export const Convention: Story = {
                 <Button variant='soft' endIcon={<PneLinkOutIcon />}>
                     Go to form
                 </Button>
-                <Button variant='soft' startIcon={<PneSearchIcon />} endIcon={<PneLinkOutIcon />}>
+                <Button variant='soft' endIcon={<PneLinkOutIcon />}>
                     Search
                 </Button>
             </Stack>

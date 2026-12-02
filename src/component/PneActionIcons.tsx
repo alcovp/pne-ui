@@ -170,7 +170,7 @@ export const PneBackIcon = createSvgIcon(
     'PneBack',
 )
 
-/** UI Kit IcActionSearch: search; a search that opens in another place (Search ↗) also has PneLinkOutIcon on the right. */
+/** UI Kit IcActionSearch: a search in place (an icon button, a field). A button that goes to a search elsewhere shows only PneLinkOutIcon. */
 export const PneSearchIcon = createSvgIcon(
     <>
         <path
