@@ -12,7 +12,7 @@
   - `non-abstract-entity-selector/`, `PneBreadcrumbs`, `PnePageHeader` (the page header over the breadcrumbs).
   - `PneCopyIcon` with `usePneCopyFeedback`: a copy answered in place (a check for a moment), no snackbar.
   - `PneCopyText`: the one copyable value (icon before it, the whole value clickable, a selection does not copy).
-  - `PneActionIcons`: the UI Kit glyphs of button actions (add, edit, delete, export, import, link out, back).
+  - `PneActionIcons`: the UI Kit glyphs of button actions (add, edit, delete, export, import, link out, back, search, paste).
 - `src/stories`: one block per component, `pne-ui/<Component>`.
 - `test/` (Jest), `type-tests/` (compile-only contracts of the public API), `test-release/` (the release scripts, `node --test`).
 - `scripts/`: the release, `storybook:check` and `usage:map`. `.storybook/`: the test skins (`skins.ts`) and the page the stories stand on (`hostPage.tsx`).

@@ -11,11 +11,23 @@ import {
     PneExportIcon,
     PneImportIcon,
     PneLinkOutIcon,
+    PnePasteIcon,
+    PneSearchIcon,
     type Skin,
 } from '../src'
 
 const theme = createPneTheme({experimentalColor: '#026fd7'} as Skin)
-const ICONS = {PneAddIcon, PneBackIcon, PneDeleteIcon, PneEditIcon, PneExportIcon, PneImportIcon, PneLinkOutIcon}
+const ICONS = {
+    PneAddIcon,
+    PneBackIcon,
+    PneDeleteIcon,
+    PneEditIcon,
+    PneExportIcon,
+    PneImportIcon,
+    PneLinkOutIcon,
+    PnePasteIcon,
+    PneSearchIcon,
+}
 
 describe('the action icons of UI Kit', () => {
     it.each(Object.entries(ICONS))(

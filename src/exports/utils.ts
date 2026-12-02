@@ -21,4 +21,6 @@ export {
     PneExportIcon,
     PneImportIcon,
     PneLinkOutIcon,
+    PnePasteIcon,
+    PneSearchIcon,
 } from '../component/PneActionIcons'

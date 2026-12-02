@@ -12,6 +12,8 @@ import {
     PneExportIcon,
     PneImportIcon,
     PneLinkOutIcon,
+    PnePasteIcon,
+    PneSearchIcon,
 } from '../index'
 
 const meta: Meta = {
@@ -30,18 +32,18 @@ export const Convention: Story = {
                 <Button variant='soft' startIcon={<PneBackIcon />}>
                     Back
                 </Button>
-                <Button variant='outlined' startIcon={<PneImportIcon />}>
+                <Button variant='soft' startIcon={<PneImportIcon />}>
                     Import
                 </Button>
-                <Button variant='outlined' startIcon={<PneExportIcon />}>
+                <Button variant='soft' startIcon={<PneExportIcon />}>
                     Export
                 </Button>
                 <Button variant='contained' startIcon={<PneAddIcon />}>
-                    Add gate
+                    Create gate
                 </Button>
             </Stack>
             <Stack direction='row' sx={{alignItems: 'center', gap: 1, flexWrap: 'wrap'}}>
-                <Button variant='outlined' endIcon={<PneChevronDownIcon />}>
+                <Button variant='soft' endIcon={<PneChevronDownIcon />}>
                     Actions
                 </Button>
                 <Button variant='contained' startIcon={<PneEditIcon />}>
@@ -58,8 +60,14 @@ export const Convention: Story = {
                 <Button variant='soft' startIcon={<PneCopyIcon />}>
                     Copy to clipboard
                 </Button>
+                <Button variant='soft' startIcon={<PnePasteIcon />}>
+                    Paste from clipboard
+                </Button>
                 <Button variant='soft' endIcon={<PneLinkOutIcon />}>
                     Go to form
+                </Button>
+                <Button variant='soft' startIcon={<PneSearchIcon />} endIcon={<PneLinkOutIcon />}>
+                    Search
                 </Button>
             </Stack>
             <Stack direction='row' sx={{alignItems: 'center', gap: 1, flexWrap: 'wrap'}}>
