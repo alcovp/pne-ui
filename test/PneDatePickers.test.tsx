@@ -52,7 +52,7 @@ describe('the date pickers of the library', () => {
         const {root} = renderPicker(<PneDatePicker label='Date' />)
 
         expect(ruleValue(root, `& ${BOX}`, '--pne-field-ring')).toBe('#E2E9F0')
-        expect(ruleValue(root, `& ${BOX}`, '--pne-field-fill')).toBe('#FFFFFF')
+        expect(ruleValue(root, `& ${BOX}`, '--pne-field-fill')).toBe('transparent')
         expect(ruleValue(root, `& ${BOX}`, 'border-radius')).toBe('4px')
         expect(ruleValue(root, `& ${BOX}.Mui-focused, &[data-pne-state="focus"] ${BOX}`, '--pne-field-ring')).toBe(
             '#026FD7',

@@ -2,31 +2,47 @@ import React from 'react'
 import {IconButton, IconButtonProps} from '@mui/material'
 import PneTooltip from '../PneTooltip'
 import type {SxProps, Theme} from '@mui/material/styles'
-import {pneIconActionSx} from '../iconActionLook'
-import {PNE_STATUS_COLORS} from '../../themeColors'
+import {resolvePneSemanticPalette} from '../../createTheme'
 
 export type PneTableActionTone = 'neutral' | 'danger'
 
 export type PneTableActionProps = Omit<IconButtonProps, 'color' | 'edge' | 'size'> & {
-    /** `danger` colours the icon red under the pointer: a removal. */
+    /** `danger` is the red tone of a removal. */
     tone?: PneTableActionTone
     /** Hint shown on hover and keyboard focus, also over a disabled action. */
     tooltip?: React.ReactNode
 }
 
-// UI Kit Icon action, tone danger: the same grey at rest, the error text colour under the pointer.
-const dangerSx: SxProps<Theme> = theme => {
-    const color = PNE_STATUS_COLORS.error[theme.palette.mode === 'dark' ? 300 : 700]
-    return {
-        '&:hover': {color},
-        '&:active': {color},
+/**
+ * UI Kit Button Tertiary sm, icon only (Cell: Actions): a 24px button on the sunken fill with a 16px icon;
+ * the pointer and a press change the icon, a press darkens the fill too. `danger` is the red tone of a
+ * removal. The focus ring stands inside the button, so the shell of the cell never clips it.
+ */
+const actionSx =
+    (tone: PneTableActionTone): SxProps<Theme> =>
+    theme => {
+        const pne = resolvePneSemanticPalette(theme)
+        const colors = tone === 'danger' ? pne.button.textDanger : pne.button.text
+        return {
+            backgroundColor: colors.default.fill,
+            borderRadius: '4px',
+            color: colors.default.text,
+            flex: '0 0 auto',
+            height: '24px',
+            padding: 0,
+            transition: 'background-color 120ms linear, color 120ms linear',
+            width: '24px',
+            '& .MuiSvgIcon-root': {fontSize: '16px', height: '16px', width: '16px'},
+            '&:hover': {backgroundColor: colors.hover.fill, color: colors.hover.text},
+            '&:active': {backgroundColor: colors.pressed.fill, color: colors.pressed.text},
+            '&.Mui-disabled': {backgroundColor: colors.disabled.fill, color: colors.disabled.text},
+            '&.Mui-focusVisible': {outline: `2px solid ${pne.focusRing}`, outlineOffset: '-2px'},
+        }
     }
-}
 
 /**
- * One action of a row inside `PneTableActionsCell` (UI Kit Icon action sm): a 24px button with a
- * 16px icon and no background; the pointer colours only the icon. The icon is the child, as with
- * an icon button.
+ * One action of a row inside `PneTableActionsCell` (UI Kit Cell: Actions — Button Tertiary sm, icon only):
+ * a 24px button with a 16px icon on the sunken fill. The icon is the child, as with an icon button.
  */
 const PneTableAction = ({
     ref,
@@ -45,13 +61,7 @@ const PneTableAction = ({
                 onClick?.(event)
             }}
             ref={ref}
-            sx={
-                [
-                    pneIconActionSx('small'),
-                    ...(tone === 'danger' ? [dangerSx] : []),
-                    ...(Array.isArray(sx) ? sx : [sx]),
-                ] as SxProps<Theme>
-            }
+            sx={[actionSx(tone), ...(Array.isArray(sx) ? sx : [sx])] as SxProps<Theme>}
             type='button'
         >
             {children}

@@ -118,7 +118,7 @@ describe('MUI Chip under the pne-ui theme', () => {
         expect(cross.getAttribute('data-testid')).toBe('PneCloseIcon')
         expect(ruleValue(root, '& .MuiChip-deleteIcon', 'color')).toBe('#6E747A')
         expect(ruleValue(root, `${REMOVE}:hover`, 'background-color')).toBe('#E2E9F0')
-        expect(ruleValue(root, '& .MuiChip-deleteIcon:hover, & .MuiChip-deleteIcon:active', 'color')).toBe('#2C3136')
+        expect(ruleValue(root, '& .MuiChip-deleteIcon:hover, & .MuiChip-deleteIcon:active', 'color')).toBe('#005EB9')
 
         fireEvent.click(cross)
 

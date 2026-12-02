@@ -197,8 +197,9 @@ const chipStyle = (
         '& .MuiChip-deleteIcon': {
             color: tone.icon,
         },
+        // The cross takes the link colour under the pointer (UI Kit Badge, Hover ×).
         '& .MuiChip-deleteIcon:hover, & .MuiChip-deleteIcon:active': {
-            color: tone.text,
+            color: pne.link,
         },
         // The cross of the theme. A delete icon a component gives (the chevron of a SearchUI value, the
         // cross of a field of the library) keeps the geometry its component sets.

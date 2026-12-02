@@ -11,12 +11,8 @@ const DAY_HOVER = [
     '& .MuiPickerDay-root:hover',
     '& .MuiPickerDay-root:focus',
 ].join(', ')
-const DAY_MUTED = [
-    '& .MuiDateRangePickerDay-dayOutsideMonth',
-    '& .MuiPickerDay-dayOutsideMonth',
-    '& .MuiDateRangePickerDay-root.Mui-disabled',
-    '& .MuiPickerDay-root.Mui-disabled',
-].join(', ')
+const DAY_OUTSIDE = ['& .MuiDateRangePickerDay-dayOutsideMonth', '& .MuiPickerDay-dayOutsideMonth'].join(', ')
+const DAY_DISABLED = ['& .MuiDateRangePickerDay-root.Mui-disabled', '& .MuiPickerDay-root.Mui-disabled'].join(', ')
 const CLOCK_PICKED = [
     '& .MuiMultiSectionDigitalClockSection-item.Mui-selected',
     '& .MuiMultiSectionDigitalClockSection-item.Mui-selected:hover',
@@ -32,7 +28,7 @@ const selectedDay = (state = ''): string => `${RANGE_END}${state}, ${PICKED_DAY}
  * 14/20 month name, and the Date picker/Day cell - 36x32 with a radius of 4, no gap in a week and
  * 6px between weeks. A day under the pointer takes the tabs fill, today a 1px ring of the link
  * colour, the ends of a range the primary fill, the days between them the selected row fill, a day
- * of another month or a disabled one the disabled text. The time lists of a date-time picker take the
+ * of another month the tertiary text and a disabled one the disabled text. The time lists of a date-time picker take the
  * same row and the same primary fill. The buttons under the calendar are not styled here: the picker
  * gets the library's own through `PneCalendarActionBar`.
  */
@@ -93,13 +89,14 @@ export const pneCalendarPopperSx: SxProps<Theme> = theme => {
         '& .MuiPickersArrowSwitcher-root .MuiTypography-root, & .MuiPickersCalendarHeader-label': {
             color: option.text,
             fontSize: '14px',
-            fontWeight: 600,
+            fontWeight: 500,
             lineHeight: '20px',
         },
         '& .MuiDayCalendar-weekDayLabel': {
             color: pne.dropdown.chip.remove,
             fontSize: '12px',
-            height: '32px',
+            fontWeight: 400,
+            height: '24px',
             lineHeight: '16px',
             margin: 0,
             width: '36px',
@@ -129,12 +126,18 @@ export const pneCalendarPopperSx: SxProps<Theme> = theme => {
             boxShadow: `inset 0 0 0 1px ${pne.link}`,
             outline: 'none',
         },
-        [DAY_MUTED]: {
+        // A day of another month is tertiary text; a disabled day is the disabled one (UI Kit Date picker).
+        [DAY_OUTSIDE]: {
+            color: pne.dropdown.chip.remove,
+        },
+        [DAY_DISABLED]: {
             color: option.disabled,
         },
         // The band of a range: the selected row fill, laid as it is (MUI multiplies its own tint).
+        // Square at the edges of a week too: only the ends of the range are rounded.
         '& .MuiDateRangePickerDay-root::before': {
             backgroundColor: pne.table.row.selected,
+            borderRadius: 0,
             mixBlendMode: 'normal',
         },
         // The ends of a range are solid cells; the band starts beside them, so they join it by a flat side.

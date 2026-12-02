@@ -18,9 +18,9 @@ describe('createPneFieldPalette', () => {
         expect(colors.fill.focus).toEqual({fill: 'transparent', ring: '#026FD7'})
         expect(colors.fill.error).toEqual({fill: 'transparent', ring: '#CC2538'})
         expect(colors.fill.disabled).toEqual({fill: '#F0F4F8', ring: '#F0F4F8'})
-        expect(colors.outlined.default).toEqual({fill: '#FFFFFF', ring: '#E2E9F0'})
+        expect(colors.outlined.default).toEqual({fill: 'transparent', ring: '#E2E9F0'})
         expect(colors.outlined.hover.ring).toBe('#8D9399')
-        expect(colors.outlined.active).toEqual({fill: '#FFFFFF', ring: '#8D9399'})
+        expect(colors.outlined.active).toEqual({fill: 'transparent', ring: '#8D9399'})
         expect(colors.outlined.focus.ring).toBe('#026FD7')
         expect(colors.outlined.error.ring).toBe('#CC2538')
         // A disabled outlined box is the grey plate of the Fill variant, in a ring.
@@ -28,6 +28,8 @@ describe('createPneFieldPalette', () => {
         expect(colors.text).toEqual({
             value: '#2C3136',
             placeholder: '#8D9399',
+            placeholderHover: '#6E747A',
+            placeholderError: '#565B61',
             disabled: '#B2B8BF',
             outlinedDisabled: '#8D9399',
             label: '#565B61',

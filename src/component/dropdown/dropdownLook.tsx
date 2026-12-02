@@ -210,16 +210,17 @@ export const pneSelectIconSx: SxProps<Theme> = theme => {
     return rules
 }
 
-// The 16px box of PneCheckbox (small) as an image, in the colours of one checkbox state.
+// The Ic/Checkbox glyph of PneCheckbox as an image, in the colours of one checkbox state; the row sizes it
+// 14 · 16 · 18 by the size of the field, as the glyph of PneCheckbox small · medium · large.
 const checkboxImage = (colors: PneCheckboxStateColors, checked: boolean): string => {
     const ring = colors.ring === 'transparent' ? colors.fill : colors.ring
     const mark = checked
-        ? `<path d='M4.2 8.2 L6.6 10.6 L11.8 5.4' fill='none' stroke='${colors.mark}' stroke-linecap='round' ` +
+        ? `<path d='M5.33 8 L7.33 10 L10.67 6' fill='none' stroke='${colors.mark}' stroke-linecap='round' ` +
           "stroke-linejoin='round' stroke-width='1.5'/>"
         : ''
     const svg =
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>" +
-        `<rect x='1.75' y='1.75' width='12.5' height='12.5' rx='2.25' fill='${colors.fill}' stroke='${ring}' ` +
+        `<rect x='2' y='2' width='12' height='12' rx='2' fill='${colors.fill}' stroke='${ring}' ` +
         `stroke-width='1.5'/>${mark}</svg>`
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
@@ -421,7 +422,7 @@ export const pneAutocompleteFieldSx: SxProps<Theme> = theme => {
             color: chip.remove,
         },
         '& .MuiAutocomplete-tag .MuiChip-deleteIcon.PneAutocomplete-icon:hover': {
-            color: chip.text,
+            color: pne.link,
         },
         '& .MuiAutocomplete-inputRoot > .MuiCircularProgress-root': {
             color: option.check,

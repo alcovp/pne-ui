@@ -103,6 +103,13 @@ export const pnePickerFieldSx: SxProps<Theme> = theme => {
         [`&[data-pne-empty] ${BOX}:not(.Mui-focused) ${SECTIONS}`]: {
             color: field.text.placeholder,
         },
+        [`&[data-pne-empty] ${BOX}${HOVER} ${SECTIONS}, &[data-pne-empty][data-pne-state="hover"] ${BOX} ${SECTIONS}`]:
+            {
+                color: field.text.placeholderHover,
+            },
+        [`&[data-pne-empty] ${BOX}.Mui-error:not(.Mui-focused) ${SECTIONS}`]: {
+            color: field.text.placeholderError,
+        },
         [`& ${BOX}.Mui-disabled ${SECTIONS}, & ${BOX}.Mui-disabled ${SECTIONS} *`]: {
             color: field.text.outlinedDisabled,
             WebkitTextFillColor: field.text.outlinedDisabled,

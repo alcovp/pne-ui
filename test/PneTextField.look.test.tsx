@@ -36,11 +36,33 @@ const renderField = (ui: React.ReactElement) => {
 }
 
 describe('PneTextField (UI Kit look)', () => {
+    it('darkens the placeholder under the pointer and in error, and gives the start icon and the chevron the link colour under the pointer', () => {
+        const {root} = renderField(<PneTextField label='Name' placeholder='Type a name' />)
+        const own = Array.from(root.classList).filter(className => className.startsWith('css-'))
+        const rules = Array.from(document.styleSheets)
+            .flatMap(sheet => Array.from(sheet.cssRules))
+            .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+            .filter(rule => own.some(className => rule.selectorText.includes(`.${className}`)))
+        const colorOf = (...parts: string[]) =>
+            rules
+                .find(rule => parts.every(part => rule.selectorText.replace(/\s+/g, '').includes(part)))
+                ?.style.getPropertyValue('color')
+
+        expect(colorOf(`${OUTLINED_BOX}${HOVER}.MuiInputBase-input::placeholder`)).toBe('#6E747A')
+        expect(colorOf(`${OUTLINED_BOX}.Mui-error.MuiInputBase-input::placeholder`)).toBe('#565B61')
+        expect(colorOf(`${HOVER}.MuiInputAdornment-positionStartsvg`, '.MuiSelect-icon')).toBe('#005EB9')
+        expect(colorOf(`${HOVER}.MuiAutocomplete-popupIndicator`)).toBe('#005EB9')
+        // The clear cross keeps its own colour.
+        expect(
+            rules.some(rule => rule.selectorText.includes(':hover') && rule.selectorText.includes('clearIndicator')),
+        ).toBe(false)
+    })
+
     it('rings the outlined box by state', () => {
         const {root} = renderField(<PneTextField label='Name' />)
 
         expect(ruleValue(root, OUTLINED, '--pne-field-ring')).toBe('#E2E9F0')
-        expect(ruleValue(root, OUTLINED, '--pne-field-fill')).toBe('#FFFFFF')
+        expect(ruleValue(root, OUTLINED, '--pne-field-fill')).toBe('transparent')
         expect(
             ruleValue(root, `${OUTLINED}${HOVER}, &[data-pne-state="hover"] ${OUTLINED_BOX}`, '--pne-field-ring'),
         ).toBe('#8D9399')

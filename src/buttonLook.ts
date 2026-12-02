@@ -59,6 +59,8 @@ export type PneButtonSizeConfig = {
      */
     iconStart: {out: number; gap: number}
     iconEnd: {out: number; gap: number}
+    /** The spinner of a waiting button (UI Kit Button, Loading): 12 · 14 · 18, smaller than the icon. */
+    spinner: number
 }
 
 /**
@@ -77,6 +79,7 @@ export const PNE_BUTTON_SIZE: Record<PneButtonLookSize, PneButtonSizeConfig> = {
         gap: 4,
         iconStart: {out: 4, gap: 4},
         iconEnd: {out: 4, gap: 4},
+        spinner: 12,
     },
     medium: {
         height: 32,
@@ -88,6 +91,7 @@ export const PNE_BUTTON_SIZE: Record<PneButtonLookSize, PneButtonSizeConfig> = {
         gap: 4,
         iconStart: {out: 4, gap: 6},
         iconEnd: {out: 4, gap: 6},
+        spinner: 14,
     },
     large: {
         height: 40,
@@ -99,6 +103,7 @@ export const PNE_BUTTON_SIZE: Record<PneButtonLookSize, PneButtonSizeConfig> = {
         gap: 8,
         iconStart: {out: 8, gap: 7},
         iconEnd: {out: 7, gap: 6},
+        spinner: 18,
     },
 }
 
@@ -144,6 +149,8 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
     const iconBlock = `${Math.min(0, (config.lineHeight - config.icon) / 2)}px`
     const startSlot: CSSObject = {marginLeft: `-${iconStart.out}px`, marginRight: `${iconStart.gap - config.gap}px`}
     const endSlot: CSSObject = {marginLeft: `${iconEnd.gap - config.gap}px`, marginRight: `-${iconEnd.out}px`}
+    // The spinner is a plain part of the row: the padding before it and the gap after it, as in the UI Kit.
+    const spinnerBlock = `${Math.min(0, (config.lineHeight - config.spinner) / 2)}px`
 
     return {
         border: 'none',
@@ -184,18 +191,18 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
             height: config.icon,
             width: config.icon,
         },
-        // The spinner of a waiting button stands in the slot of its icon: the icon of that edge and
-        // the icon of the other edge hide. The spinner fills its box, so it keeps the whole gap.
+        // The spinner of a waiting button takes the place of its icons: both icons hide. It is smaller than
+        // an icon and stands in the row as a part of it, with the padding and the gap of the button.
         [`${WAITING} .MuiButton-startIcon, ${WAITING} .MuiButton-endIcon`]: {display: 'none'},
         [`${WAITING} .MuiButton-loadingIndicator`]: {
-            fontSize: config.icon,
-            marginBottom: iconBlock,
-            marginTop: iconBlock,
+            fontSize: config.spinner,
+            marginBottom: spinnerBlock,
+            marginLeft: 0,
+            marginRight: 0,
+            marginTop: spinnerBlock,
             position: 'static',
-            ...startSlot,
         },
-        [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator`]: endSlot,
-        [`${WAITING_CENTRE} .MuiButton-loadingIndicator`]: {fontSize: config.icon},
+        [`${WAITING_CENTRE} .MuiButton-loadingIndicator`]: {fontSize: config.spinner},
         // The label stands in the middle of the button at every screen scale (labelCentring.ts): the button is a
         // block whose one line is trimmed to the capital band and centred, and the icons are inline boxes
         // raised to the middle of that band. The gaps of the flex layout become margins of the same size.
@@ -231,16 +238,16 @@ const sizeStyle = (size: PneButtonLookSize): CSSObject => {
                 [`${WAITING} .MuiButton-loadingIndicator`]: {
                     display: 'inline',
                     lineHeight: 0,
-                    marginRight: `${iconStart.gap}px`,
-                    verticalAlign: pneIconOnCapitals(config.icon),
+                    marginRight: `${config.gap}px`,
+                    verticalAlign: pneIconOnCapitals(config.spinner),
                     whiteSpace: 'nowrap',
                 },
                 [`${WAITING}:not(.MuiButton-loadingPositionEnd) .MuiButton-loadingIndicator::after`]: {
                     content: WORD_JOINER,
                 },
                 [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator`]: {
-                    marginLeft: `${iconEnd.gap}px`,
-                    marginRight: `-${iconEnd.out}px`,
+                    marginLeft: `${config.gap}px`,
+                    marginRight: 0,
                 },
                 [`${WAITING}.MuiButton-loadingPositionEnd .MuiButton-loadingIndicator::before`]: {
                     content: WORD_JOINER,
@@ -347,7 +354,7 @@ export const createPneButtonOverrides = (
     resolvePalette: (theme: Theme) => ButtonPaletteSource,
 ): NonNullable<Components<Theme>['MuiButton']> => ({
     defaultProps: {
-        // The spinner takes the slot of the start icon, at the size of the icon.
+        // The spinner of a waiting button: 12 · 14 · 18 by the size of the button (see `spinner`).
         loadingIndicator: React.createElement(CircularProgress, {color: 'inherit', size: '1em', thickness: 5}),
         loadingPosition: 'start',
     },

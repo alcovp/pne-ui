@@ -75,8 +75,8 @@ describe('PneSwitch (UI Kit look)', () => {
                 trackLeft,
                 trackTop,
             ])
-            // The track starts where the fields of a column do: the hit area before it hangs out of the layout.
-            expect(ruleValue(root, ':where(:first-child)', 'margin-left')).toBe(`-${trackLeft}`)
+            // The UI Kit frame starts where the fields of a column do, 4px before the track: the rest of the hit area hangs out.
+            expect(ruleValue(root, ':where(:first-child)', 'margin-left')).toBe(`-${parseFloat(trackLeft) - 4}px`)
             // The knob is a circle cut in the middle of a box as high as the track, standing on the track: two
             // boxes of their own could not keep a 2px inset even at a 125 % display (2 and 3 device pixels).
             expect(ruleValue(root, '.MuiSwitch-switchBase', 'padding')).toMatch(/^0(px)?$/)
@@ -123,7 +123,8 @@ describe('PneSwitch (UI Kit look)', () => {
                 window.getComputedStyle(view.getByTestId(testId).querySelector('.MuiSwitch-root')!).marginLeft || '0',
             )
 
-        expect(marginOf('alone')).toBe(-13)
+        // The UI Kit frame starts the line: 4px before the 32px track.
+        expect(marginOf('alone')).toBe(-9)
         // After the text of its row and after a label placed before it the gap of the row stays.
         expect(marginOf('between')).toBe(0)
         // The margin a Stack gives the items after its first one stays.

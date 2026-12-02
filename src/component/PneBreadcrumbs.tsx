@@ -293,9 +293,13 @@ export const PneBreadcrumbs = ({
                     display: 'flex',
                     gap: '4px',
                     minWidth: 0,
+                    // The icon of a crumb is 16px (UI Kit Breadcrumbs: Icon slot sm).
                     '& > svg': {
                         color: 'text.primary',
                         flexShrink: 0,
+                        fontSize: '16px',
+                        height: '16px',
+                        width: '16px',
                     },
                 }}
             >

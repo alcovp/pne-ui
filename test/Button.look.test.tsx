@@ -395,7 +395,7 @@ describe('MUI Button under the pne-ui theme', () => {
         })
     })
 
-    it('puts the spinner of a waiting button into the slot of its start icon and keeps the colours', () => {
+    it('puts a 14px spinner of a medium waiting button in place of its icons and keeps the colours', () => {
         renderWithSkin(
             <Button
                 variant='contained'
@@ -432,7 +432,14 @@ describe('MUI Button under the pne-ui theme', () => {
                 '.MuiButton-loading:not(.MuiButton-loadingPositionCenter).MuiButton-loadingIndicator',
                 'font-size',
             ),
-        ).toBe('18px')
+        ).toBe('14px')
+        expect(
+            ruleValue(
+                button,
+                '.MuiButton-loading:not(.MuiButton-loadingPositionCenter).MuiButton-loadingIndicator',
+                'margin-left',
+            ),
+        ).toBe('0')
         expect(indicator).not.toBeNull()
         expectComputedStyle(button, {'background-color': 'rgb(2, 111, 215)', color: 'rgb(255, 255, 255)'})
     })

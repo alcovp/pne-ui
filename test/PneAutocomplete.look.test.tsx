@@ -170,7 +170,7 @@ describe('PneAutocomplete (UI Kit look)', () => {
     it.each([
         ['small', '24px', '12px', '200px', '14px', '20px', '56px'],
         ['medium', '32px', '14px', '264px', '16px', '24px', '72px'],
-        ['large', '40px', '14px', '328px', '20px', '28px', '88px'],
+        ['large', '40px', '14px', '328px', '18px', '28px', '88px'],
     ] as const)('makes the rows of a %s list %s high', (size, height, fontSize, eightRows, checkbox, group, status) => {
         inTheme(<PneAutocomplete label='Currencies' multiple open options={CURRENCIES} size={size} value={['USD']} />)
         const paper = paperOf()

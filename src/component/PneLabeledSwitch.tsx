@@ -114,8 +114,8 @@ const labeledSwitchSx =
                 fontSize: '12px',
                 lineHeight: '16px',
                 margin: 0,
-                // Under the label, not under the switch.
-                marginLeft: `${TRACK_WIDTH[size] + LABEL_GAP}px`,
+                // Under the label, not under the switch: the frame's 4px before the track, the track, the gap.
+                marginLeft: `${4 + TRACK_WIDTH[size] + LABEL_GAP}px`,
             },
             '& > .MuiFormHelperText-root.Mui-disabled': {
                 color: text.disabled,

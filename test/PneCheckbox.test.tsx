@@ -33,22 +33,40 @@ const INTERACTIVE = '&:not(.Mui-disabled):not([data-pne-readonly]):not([data-pne
 
 describe('PneCheckbox (UI Kit look)', () => {
     it.each([
-        {size: 'small', box: '16', square: '12.5'},
-        {size: 'medium', box: '20', square: '16.5'},
-        {size: 'large', box: '24', square: '20.5'},
-    ] as const)('draws the $size UI Kit box inside the MUI hit area', ({size, box, square}) => {
-        const {root} = renderCheckbox(<PneCheckbox aria-label='Sized' size={size} />)
-        const svg = root.querySelector('svg.PneCheckbox-box')!
-        const rect = svg.querySelector('rect.PneCheckbox-square')!
+        {
+            size: 'small',
+            transform: 'translate(3 3) scale(0.875)',
+            stroke: '1.333',
+            hit: '&.MuiCheckbox-sizeSmall',
+            padding: '9px',
+        },
+        {size: 'medium', transform: 'translate(2 2) scale(1)', stroke: '1.5', hit: '&', padding: '11px'},
+        {
+            size: 'large',
+            transform: 'translate(1 1) scale(1.125)',
+            stroke: '1.6',
+            hit: '&.MuiCheckbox-sizeLarge',
+            padding: '13px',
+        },
+    ] as const)(
+        'draws the $size UI Kit glyph in the 20px frame inside the MUI hit area',
+        ({size, transform, stroke, hit, padding}) => {
+            const {root} = renderCheckbox(<PneCheckbox aria-label='Sized' size={size} />)
+            const svg = root.querySelector('svg.PneCheckbox-box')!
+            const rect = svg.querySelector('rect.PneCheckbox-square')!
 
-        expect([svg.getAttribute('width'), svg.getAttribute('height')]).toEqual([box, box])
-        expect([rect.getAttribute('x'), rect.getAttribute('width'), rect.getAttribute('stroke-width')]).toEqual([
-            '1.75',
-            square,
-            '1.5',
-        ])
-        expect(ruleValue(root, '&', 'padding')).toBe('11px')
-    })
+            expect([svg.getAttribute('width'), svg.getAttribute('height')]).toEqual(['20', '20'])
+            expect(svg.querySelector('g')?.getAttribute('transform')).toBe(transform)
+            expect([rect.getAttribute('x'), rect.getAttribute('width'), rect.getAttribute('rx')]).toEqual([
+                '2',
+                '12',
+                '2',
+            ])
+            expect(rect.getAttribute('stroke-width')).toBe(stroke)
+            // The hit area stays 38 · 42 · 46, so rows keep their height.
+            expect(ruleValue(root, hit, 'padding')).toBe(padding)
+        },
+    )
 
     it('draws the off box empty, the on box with the check and the mixed one with the bar', () => {
         const off = renderCheckbox(<PneCheckbox aria-label='Off' />)
@@ -57,12 +75,12 @@ describe('PneCheckbox (UI Kit look)', () => {
 
         const on = renderCheckbox(<PneCheckbox aria-label='On' defaultChecked />)
         expect(on.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe(
-            'M4.2 8.2 L6.6 10.6 L11.8 5.4',
+            'M5.33 8 L7.33 10 L10.67 6',
         )
         on.unmount()
 
         const mixed = renderCheckbox(<PneCheckbox aria-label='Mixed' indeterminate />)
-        expect(mixed.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe('M4.75 8 H11.25')
+        expect(mixed.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe('M5.75 8 H10.25')
     })
 
     it('stays as wide as its hit area in a column that stretches its children', () => {

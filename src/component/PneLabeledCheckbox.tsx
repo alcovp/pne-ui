@@ -14,9 +14,10 @@ export interface PneLabeledCheckboxProps extends PneCheckboxProps {
     formControlLabelProps?: Omit<FormControlLabelProps, 'control' | 'label'>
 }
 
-const BOX_SIZE: Record<PneCheckboxSize, number> = {small: 16, medium: 20, large: 24}
-// PneCheckbox keeps MUI's hit area around the box.
-const HIT_PADDING = 11
+// The frame of the box is 20px at every size (UI Kit Checkbox).
+const BOX_SIZE: Record<PneCheckboxSize, number> = {small: 20, medium: 20, large: 20}
+// PneCheckbox keeps MUI's hit area around the box: 38 · 42 · 46.
+const HIT_PADDING: Record<PneCheckboxSize, number> = {small: 9, medium: 11, large: 13}
 const LABEL_LINE = 20
 const LABEL_GAP = 8
 
@@ -81,7 +82,7 @@ const labeledCheckboxSx =
     theme => {
         const {text} = resolvePneSemanticPalette(theme).checkbox
         const box = BOX_SIZE[size]
-        const hitArea = box + 2 * HIT_PADDING
+        const hitArea = box + 2 * HIT_PADDING[size]
         // The label line is centred on the box by padding around the label.
         const labelInset = (hitArea - LABEL_LINE) / 2
 
@@ -93,8 +94,8 @@ const labeledCheckboxSx =
                 color: text.label,
                 fontSize: '14px',
                 lineHeight: `${LABEL_LINE}px`,
-                // The hit area leaves 11px after the box; the label stands 8px from it.
-                marginLeft: `${LABEL_GAP - HIT_PADDING}px`,
+                // The hit area leaves its padding after the box; the label stands 8px from it.
+                marginLeft: `${LABEL_GAP - HIT_PADDING[size]}px`,
                 paddingBottom: `${labelInset}px`,
                 paddingTop: `${labelInset}px`,
             },

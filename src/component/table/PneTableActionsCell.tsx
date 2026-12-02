@@ -1,6 +1,9 @@
 import React from 'react'
 import {Box} from '@mui/material'
+import type {SxProps, Theme} from '@mui/material/styles'
+import {resolvePneSemanticPalette} from '../../createTheme'
 import PneTableCell, {PneTableCellProps} from './PneTableCell'
+import {tableControlShellLook} from './tableControlLook'
 
 export type PneTableActionsCellProps = PneTableCellProps
 
@@ -9,10 +12,17 @@ const JUSTIFY: Record<string, string> = {
     right: 'flex-end',
 }
 
+// UI Kit Button-group-sm: the white shell, 4px around the buttons and between them, a 1px ring, radius 6.
+const shellSx: SxProps<Theme> = theme => ({
+    ...tableControlShellLook(resolvePneSemanticPalette(theme), 'actions'),
+    borderRadius: '6px',
+    display: 'inline-flex',
+})
+
 /**
- * A cell with the actions of a row (UI Kit Cell: Actions): `PneTableAction` buttons 4px apart, in
- * the middle of the row. `align` puts them at the left edge (the default), in the centre or at the
- * right edge of the cell.
+ * A cell with the actions of a row (UI Kit Cell: Actions): `PneTableAction` buttons in the white shell of
+ * a button group, in the middle of the row. `align` puts the group at the left edge (the default), in
+ * the centre or at the right edge of the cell.
  */
 const PneTableActionsCell = ({
     ref,
@@ -28,7 +38,7 @@ const PneTableActionsCell = ({
             ref={ref}
             sx={
                 [
-                    // The 24px actions stand in the 40px row with the side padding of a value.
+                    // The 32px group stands in the 40px row with the side padding of a value.
                     {padding: '0 12px'},
                     ...(Array.isArray(sx) ? sx : [sx]),
                 ] as PneTableCellProps['sx']
@@ -38,11 +48,10 @@ const PneTableActionsCell = ({
                 sx={{
                     alignItems: 'center',
                     display: 'flex',
-                    gap: '4px',
                     justifyContent: JUSTIFY[align ?? ''] ?? 'flex-start',
                 }}
             >
-                {children}
+                <Box sx={shellSx}>{children}</Box>
             </Box>
         </PneTableCell>
     )

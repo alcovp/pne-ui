@@ -155,47 +155,16 @@ const useComponentsWithoutCheckboxDefaults = () => {
 
 type CheckboxBoxValue = 'off' | 'on' | 'indeterminate'
 
-type CheckboxBoxGeometry = {
-    size: number
-    /** Radius of the ring's centre line: the square's outer radius minus half the ring. */
-    radius: number
-    check: string
-    checkWidth: number
-    bar: string
-    barWidth: number
-}
+/** The frame of the box: 20×20 at every size, as in Figma. */
+const FRAME = 20
 
-const RING_WIDTH = 1.5
-// The square sits 1px inside the box and the ring is drawn on its inner edge.
-const RING_INSET = 1 + RING_WIDTH / 2
-
-// UI Kit Checkbox: sm 16, md 20 and, as in the Figma matrix, lg 24; the check and the bar are
-// the UI Kit glyphs placed in the box.
-const BOX_GEOMETRY: Record<PneCheckboxSize, CheckboxBoxGeometry> = {
-    small: {
-        size: 16,
-        radius: 2.25,
-        check: 'M4.2 8.2 L6.6 10.6 L11.8 5.4',
-        checkWidth: 1.5,
-        bar: 'M4.75 8 H11.25',
-        barWidth: 1.5,
-    },
-    medium: {
-        size: 20,
-        radius: 2.25,
-        check: 'M5 10.2 L8.2 13.4 L15 6.6',
-        checkWidth: 1.5,
-        bar: 'M6 10 H14',
-        barWidth: 2,
-    },
-    large: {
-        size: 24,
-        radius: 3.25,
-        check: 'M5.9 12.2 L9.8 16.1 L18.1 7.8',
-        checkWidth: 2,
-        bar: 'M7.25 12 H16.75',
-        barWidth: 2.5,
-    },
+// UI Kit Checkbox: the Ic/Checkbox glyph (16 units: a 12-unit square with a radius of 2, the check and the
+// bar) drawn 14 · 16 · 18px in the middle of the 20px frame, so the square is 10.5 · 12 · 13.5 between the
+// centre lines of its ring. The ring and the mark are as thick as the glyph's stroke at that size.
+const GLYPH: Record<PneCheckboxSize, {size: number; stroke: number}> = {
+    small: {size: 14, stroke: 1.333},
+    medium: {size: 16, stroke: 1.5},
+    large: {size: 18, stroke: 1.6},
 }
 
 /**
@@ -203,36 +172,39 @@ const BOX_GEOMETRY: Record<PneCheckboxSize, CheckboxBoxGeometry> = {
  * size as `fontSize`; the colours come from the root's rules.
  */
 const PneCheckboxBox = ({fontSize, value}: {fontSize?: string; value: CheckboxBoxValue}) => {
-    const geometry = BOX_GEOMETRY[fontSize as PneCheckboxSize] ?? BOX_GEOMETRY.medium
-    const square = geometry.size - 2 * RING_INSET
+    const glyph = GLYPH[fontSize as PneCheckboxSize] ?? GLYPH.medium
+    const scale = glyph.size / 16
+    const offset = (FRAME - glyph.size) / 2
 
     return (
         <svg
             aria-hidden
             className={`PneCheckbox-box PneCheckbox-${value === 'off' ? 'off' : 'on'}`}
-            height={geometry.size}
-            viewBox={`0 0 ${geometry.size} ${geometry.size}`}
-            width={geometry.size}
+            height={FRAME}
+            viewBox={`0 0 ${FRAME} ${FRAME}`}
+            width={FRAME}
         >
-            <rect
-                className='PneCheckbox-square'
-                height={square}
-                rx={geometry.radius}
-                strokeWidth={RING_WIDTH}
-                width={square}
-                x={RING_INSET}
-                y={RING_INSET}
-            />
-            {value === 'off' ? null : (
-                <path
-                    className='PneCheckbox-mark'
-                    d={value === 'on' ? geometry.check : geometry.bar}
-                    fill='none'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={value === 'on' ? geometry.checkWidth : geometry.barWidth}
+            <g transform={`translate(${offset} ${offset}) scale(${scale})`}>
+                <rect
+                    className='PneCheckbox-square'
+                    height={12}
+                    rx={2}
+                    strokeWidth={glyph.stroke}
+                    width={12}
+                    x={2}
+                    y={2}
                 />
-            )}
+                {value === 'off' ? null : (
+                    <path
+                        className='PneCheckbox-mark'
+                        d={value === 'on' ? 'M5.33 8 L7.33 10 L10.67 6' : 'M5.75 8 H10.25'}
+                        fill='none'
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                        strokeWidth={value === 'on' ? glyph.stroke : 1.5}
+                    />
+                )}
+            </g>
         </svg>
     )
 }
@@ -265,8 +237,11 @@ const checkboxSx: SxProps<Theme> = theme => {
     const focusRing = `0 0 0 2px ${theme.palette.background.default}, 0 0 0 4px ${pne.focusRing}`
 
     return {
-        // MUI's hit area stays: 38 around the small box, 42 around the medium one (large: 46).
+        // MUI's hit area stays as it was: 38 · 42 · 46 around the 20px frame of the small · medium · large box,
+        // so a table row or a list keeps its height.
         padding: '11px',
+        '&.MuiCheckbox-sizeSmall': {padding: '9px'},
+        '&.MuiCheckbox-sizeLarge': {padding: '13px'},
         // As wide as its hit area: a column that stretches its children (PneField, a form) would make the
         // root as wide as the column and stand the box in its middle.
         width: 'fit-content',

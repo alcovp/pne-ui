@@ -25,6 +25,10 @@ export type PneFieldPalette = {
     text: {
         value: string
         placeholder: string
+        /** The placeholder of a field under the pointer (UI Kit Fields · Hover). */
+        placeholderHover: string
+        /** The placeholder of a field in error. */
+        placeholderError: string
         disabled: string
         /** The value of a disabled Outlined field: darker than `disabled`, the value is there to be read. */
         outlinedDisabled: string
@@ -55,16 +59,18 @@ const createLight = (ramp: PneBrandRamp): PneFieldPalette => {
             disabled: {fill: n[100], ring: n[100]},
         },
         outlined: {
-            default: {fill: n[0], ring: n[200]},
-            hover: {fill: n[0], ring: n[500]},
-            active: {fill: n[0], ring: n[500]},
-            focus: {fill: n[0], ring: focus},
-            error: {fill: n[0], ring: error[600]},
+            default: {fill: TRANSPARENT, ring: n[200]},
+            hover: {fill: TRANSPARENT, ring: n[500]},
+            active: {fill: TRANSPARENT, ring: n[500]},
+            focus: {fill: TRANSPARENT, ring: focus},
+            error: {fill: TRANSPARENT, ring: error[600]},
             disabled: {fill: n[100], ring: n[200]},
         },
         text: {
             value: n[900],
             placeholder: n[500],
+            placeholderHover: n[600],
+            placeholderError: n[700],
             disabled: n[400],
             outlinedDisabled: n[500],
             label: n[700],
@@ -101,6 +107,8 @@ const createDark = (ramp: PneBrandRamp): PneFieldPalette => {
         text: {
             value: d.textPrimary,
             placeholder: d.textMuted,
+            placeholderHover: d.textSecondary,
+            placeholderError: d.textSecondary,
             disabled: d.textDisabled,
             outlinedDisabled: d.textMuted,
             label: d.textSecondary,

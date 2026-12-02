@@ -582,10 +582,11 @@ const createSwitchSx =
             width: config.rootWidth,
             height: config.rootHeight,
             // The track stands in the middle of the hit area. A switch that opens its line starts where the fields of
-            // the column do: the part of the hit area before the track hangs out of the layout. After a text of its
-            // row («all [switch] enabled») the switch keeps the gap the row gives it, and so does one placed after
-            // its label. `:where` keeps the weight of one class: a cell or a row that sets the margin still wins.
-            '&:where(:first-child)': {marginLeft: `-${config.trackLeft}px`},
+            // the column do with the UI Kit frame around its track (40×24 · 32×24, 4px before the track): the rest
+            // of the hit area before the track hangs out of the layout. After a text of its row («all [switch]
+            // enabled») the switch keeps the gap the row gives it, and so does one placed after its label. `:where`
+            // keeps the weight of one class: a cell or a row that sets the margin still wins.
+            '&:where(:first-child)': {marginLeft: `-${config.trackLeft - SWITCH_FRAME_INSET}px`},
             '.MuiFormControlLabel-labelPlacementStart > &': {marginLeft: 0},
             padding: 0,
             overflow: 'visible',
@@ -663,6 +664,9 @@ const createSwitchSx =
             },
         }
     }
+
+// The UI Kit frame around the track (Switcher: md 40×24, xs 32×24) starts 4px before it.
+const SWITCH_FRAME_INSET = 4
 
 // UI Kit Switcher: md 32×20 track with a 16px knob inset by 2, xs 24×16 with 12; the hit
 // areas (root) are 58×32 and 40×24 as in Figma. The inset is drawn by `knobMask`.

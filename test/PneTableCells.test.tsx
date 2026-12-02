@@ -112,10 +112,15 @@ describe('PneTable cell kinds', () => {
 
         expect(cell.getAttribute('data-pne-cell')).toBe('actions')
         expect(ruleValue(cell, '&', 'padding')).toBe('0 12px')
-        expect(ruleValue(cell.firstElementChild!, '&', 'gap')).toBe('4px')
+        // UI Kit Cell: Actions — the buttons in the white shell of a button group (radius 6, 4px around and between).
+        const shell = cell.firstElementChild!.firstElementChild!
+        expect(ruleValue(shell, '&', 'gap')).toBe('4px')
+        expect(ruleValue(shell, '&', 'padding')).toBe('4px')
+        expect(ruleValue(shell, '&', 'border-radius')).toBe('6px')
         expect(ruleValue(edit, '&', 'width')).toBe('24px')
         expect(ruleValue(edit, '&', 'height')).toBe('24px')
-        // A row action draws 16px in the 24px box: the 14px of the small icon action is too fine in a table.
+        // Button Tertiary sm, icon only: a 16px icon on the sunken fill.
+        expect(ruleValue(edit, '&', 'background-color')).toBe('#F0F4F8')
         expect(ruleValue(edit, '& .MuiSvgIcon-root', 'font-size')).toBe('16px')
         expect(edit.getAttribute('data-pne-tone')).toBe('neutral')
         expect(remove.getAttribute('data-pne-tone')).toBe('danger')

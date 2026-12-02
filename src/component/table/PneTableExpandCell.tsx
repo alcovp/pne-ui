@@ -2,7 +2,6 @@ import React, {MouseEvent} from 'react'
 import {IconButton} from '@mui/material'
 import type {SxProps, Theme} from '@mui/material/styles'
 import {AutoTestValue, createAutoTestAttributes} from '../AutoTestAttribute'
-import {resolvePneSemanticPalette} from '../../createTheme'
 import {PneChevronDownIcon} from '../dropdown/dropdownLook'
 import {pneIconActionSx} from '../iconActionLook'
 import PneTableControlCell, {PneTableControlCellProps} from './PneTableControlCell'
@@ -18,9 +17,10 @@ export type PneTableExpandCellProps = Omit<PneTableControlCellProps, 'aria-label
     autoTestValue?: AutoTestValue
 }
 
-// An open row keeps the colour the icon takes under the pointer (UI Kit Icon action, Active).
-const expandedSx: SxProps<Theme> = theme => ({
-    color: resolvePneSemanticPalette(theme).button.text.hover.text,
+// The chevron rests in the primary text colour on a closed and an open row alike (UI Kit Cell: Expand,
+// Collapse); only the pointer colours it.
+const chevronSx: SxProps<Theme> = theme => ({
+    color: theme.palette.text.primary,
 })
 
 /**
@@ -62,7 +62,7 @@ const PneTableExpandCell = ({
                 disabled={disabled}
                 disableRipple
                 onClick={event => onToggle(!expanded, event)}
-                sx={[pneIconActionSx('small'), ...(expanded ? [expandedSx] : [])] as SxProps<Theme>}
+                sx={[pneIconActionSx('small'), chevronSx] as SxProps<Theme>}
                 type='button'
             >
                 <PneChevronDownIcon sx={{transform: expanded ? 'rotate(180deg)' : 'rotate(-90deg)'}} />

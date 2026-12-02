@@ -114,7 +114,9 @@ const MULTILINE_BOX_HEIGHT = 88
  * the root pins hover or focus for specimens.
  */
 export const pneFieldBoxSx: SxProps<Theme> = theme => {
-    const field = resolvePneSemanticPalette(theme).field
+    const pne = resolvePneSemanticPalette(theme)
+    const field = pne.field
+    const link = pne.link
     const rules: Rules = {
         [`& ${OUTLINED}`]: {
             ...stateColors(field.outlined.default),
@@ -157,6 +159,23 @@ export const pneFieldBoxSx: SxProps<Theme> = theme => {
             // MUI hides the placeholder under a label that floats in the box; this label stands over it.
             opacity: '1 !important',
         },
+        // The placeholder darkens under the pointer and in error (UI Kit Fields).
+        [`& ${OUTLINED}${HOVER} .MuiInputBase-input::placeholder, &[data-pne-state="hover"] ${OUTLINED} .MuiInputBase-input::placeholder, & ${FILLED}${HOVER} .MuiInputBase-input::placeholder, &[data-pne-state="hover"] ${FILLED} .MuiInputBase-input::placeholder`]:
+            {color: field.text.placeholderHover},
+        [`& ${OUTLINED}.Mui-error .MuiInputBase-input::placeholder, & ${FILLED}.Mui-error .MuiInputBase-input::placeholder`]:
+            {
+                color: field.text.placeholderError,
+            },
+        // Under the pointer the icon at the start and the chevron of a list take the link colour; the clear
+        // cross keeps its own (UI Kit Fields · Hover).
+        [[OUTLINED, FILLED]
+            .flatMap(box => [`& ${box}${HOVER}`, `&[data-pne-state="hover"] ${box}`])
+            .flatMap(box => [
+                `${box} .MuiInputAdornment-positionStart svg`,
+                `${box} .MuiSelect-icon`,
+                `${box} .MuiAutocomplete-popupIndicator`,
+            ])
+            .join(', ')]: {color: link},
         [`& ${FILLED} .MuiInputBase-input.Mui-disabled`]: {
             color: field.text.disabled,
             WebkitTextFillColor: field.text.disabled,
@@ -164,6 +183,12 @@ export const pneFieldBoxSx: SxProps<Theme> = theme => {
         [`& ${OUTLINED} .MuiInputBase-input.Mui-disabled`]: {
             color: field.text.outlinedDisabled,
             WebkitTextFillColor: field.text.outlinedDisabled,
+        },
+        // The placeholder of a disabled field is the disabled text of either variant; the text fill
+        // colour of the value would carry over to it.
+        [`& .Mui-disabled .MuiInputBase-input.Mui-disabled::placeholder`]: {
+            color: field.text.disabled,
+            WebkitTextFillColor: field.text.disabled,
         },
         // A label inside the box (UI Kit Mark): an adornment that reads as the value does.
         '& .MuiInputAdornment-root, & .MuiInputAdornment-root .MuiTypography-root': {

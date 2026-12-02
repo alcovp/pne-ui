@@ -20,7 +20,7 @@ export type PneFieldSizeConfig = {
     iconButton: number
     /** A picked value inside the box (UI Kit Badge): the field less 8px. */
     chip: {height: number; paddingInline: number; gap: number; remove: number; cross: number}
-    /** The box of PneCheckbox in a row of a multiple list. */
+    /** The checkbox glyph in a row of a multiple list (UI Kit Ic/Checkbox: 14 · 16 · 18). */
     checkbox: number
     /** The caption of a group in the list. */
     groupHeight: number
@@ -63,7 +63,7 @@ export const PNE_FIELD_SIZE: Record<PneFieldSize, PneFieldSizeConfig> = {
         icon: 24,
         iconButton: 20,
         chip: {height: 32, paddingInline: 10, gap: 6, remove: 18, cross: 16},
-        checkbox: 20,
+        checkbox: 18,
         groupHeight: 28,
     },
 }
