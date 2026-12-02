@@ -94,7 +94,7 @@ export const PneCheckbox = ({
     // The error look follows the field error and an explicit aria-invalid alike.
     const invalid = controlProps.error === true || isAriaInvalid(inputAriaProps['aria-invalid'])
 
-    const _sx: SxProps<Theme> = [checkboxSx, ...(Array.isArray(sx) ? sx : [sx])]
+    const _sx: SxProps<Theme> = [checkboxSx, {padding: HIT_PADDING[size]}, ...(Array.isArray(sx) ? sx : [sx])]
     // MUI still declares Checkbox's forwarded ref as a button even though
     // SwitchBase renders its root as a span. Keep that mismatch inside PNE.
     const muiRootRef = ref as React.Ref<HTMLButtonElement>
@@ -154,6 +154,10 @@ const useComponentsWithoutCheckboxDefaults = () => {
 }
 
 type CheckboxBoxValue = 'off' | 'on' | 'indeterminate'
+
+// MUI's hit area around the 20px frame: 38 · 42 · 46 px, as before the frame was 20 at every size. A plain
+// root rule before the consumer's sx, so `sx={{padding: 0}}` still wins.
+const HIT_PADDING: Record<PneCheckboxSize, string> = {small: '9px', medium: '11px', large: '13px'}
 
 /** The frame of the box: 20×20 at every size, as in Figma. */
 const FRAME = 20
@@ -238,10 +242,7 @@ const checkboxSx: SxProps<Theme> = theme => {
 
     return {
         // MUI's hit area stays as it was: 38 · 42 · 46 around the 20px frame of the small · medium · large box,
-        // so a table row or a list keeps its height.
-        padding: '11px',
-        '&.MuiCheckbox-sizeSmall': {padding: '9px'},
-        '&.MuiCheckbox-sizeLarge': {padding: '13px'},
+        // so a table row or a list keeps its height (HIT_PADDING, set per size before the consumer's sx).
         // As wide as its hit area: a column that stretches its children (PneField, a form) would make the
         // root as wide as the column and stand the box in its middle.
         width: 'fit-content',

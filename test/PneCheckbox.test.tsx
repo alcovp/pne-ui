@@ -37,7 +37,7 @@ describe('PneCheckbox (UI Kit look)', () => {
             size: 'small',
             transform: 'translate(3 3) scale(0.875)',
             stroke: '1.333',
-            hit: '&.MuiCheckbox-sizeSmall',
+            hit: '&',
             padding: '9px',
         },
         {size: 'medium', transform: 'translate(2 2) scale(1)', stroke: '1.5', hit: '&', padding: '11px'},
@@ -45,7 +45,7 @@ describe('PneCheckbox (UI Kit look)', () => {
             size: 'large',
             transform: 'translate(1 1) scale(1.125)',
             stroke: '1.6',
-            hit: '&.MuiCheckbox-sizeLarge',
+            hit: '&',
             padding: '13px',
         },
     ] as const)(
@@ -81,6 +81,12 @@ describe('PneCheckbox (UI Kit look)', () => {
 
         const mixed = renderCheckbox(<PneCheckbox aria-label='Mixed' indeterminate />)
         expect(mixed.root.querySelector('.PneCheckbox-on .PneCheckbox-mark')?.getAttribute('d')).toBe('M5.75 8 H10.25')
+    })
+
+    it("lets the consumer's sx set the padding of any size", () => {
+        const {root} = renderCheckbox(<PneCheckbox aria-label='Bare' size='small' sx={{padding: 0}} />)
+
+        expect(ruleValue(root, '&', 'padding')).toBe('0px')
     })
 
     it('stays as wide as its hit area in a column that stretches its children', () => {

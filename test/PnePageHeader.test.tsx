@@ -148,7 +148,8 @@ describe('PnePageHeader', () => {
         const navigation = screen.getByRole('navigation', {name: 'Path'})
         const entityCrumb = within(navigation).getByRole('link', {name: '311056 Gate name'})
         expect(entityCrumb.getAttribute('href')).toBe('/paynet-ui/settings/react-gates/view/id/311056')
-        expect(navigation.querySelector('[data-autotest="copy-entity-id"]')).toBeNull()
+        // The id copies on the tab pages too; the copy icon stands inside the crumb as on the entity's own page.
+        expect(entityCrumb.querySelector('[data-autotest="copy-entity-id"]')).not.toBeNull()
         const ordersAnchor = within(navigation).getByRole('link', {name: 'Orders'})
         expect(entityCrumb.contains(ordersAnchor)).toBe(false)
         expect(within(navigation).getByText('Properties').closest('[aria-current="page"]')).not.toBeNull()
@@ -233,6 +234,41 @@ describe('PnePageHeader', () => {
             fireEvent.click(copyButton)
         })
         expect(writeText).toHaveBeenCalledWith('2692')
+    })
+
+    it("copies the id from an entity's crumb that links to the entity's page, without following the link", async () => {
+        const writeText = jest.fn(() => Promise.resolve())
+        Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})
+        const editTrail: readonly PneBreadcrumbItem[] = [
+            {href: '/paynet-ui/settings/react-employees', id: 'employees', label: 'Employees', type: 'link'},
+            {
+                href: '/paynet-ui/settings/users/react-employee/view/id/2878',
+                id: 'employee',
+                label: 'Employee',
+                type: 'link',
+            },
+        ]
+
+        render(
+            <PnePageHeader
+                breadcrumbs={editTrail}
+                entity={{crumbId: 'employee', id: '2878', name: 'ErwinManager-Support'}}
+                labels={{breadcrumbs: 'Path'}}
+            />,
+        )
+
+        const trail = screen.getByRole('navigation', {name: 'Path'})
+        const copyButton = trail.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement
+        expect(copyButton.textContent).toBe('2878')
+        const name = screen.getByText('ErwinManager-Support')
+        expect(window.getComputedStyle(name).fontWeight).toBe('700')
+        let followed = true
+        await act(async () => {
+            followed = fireEvent.click(copyButton)
+        })
+        expect(writeText).toHaveBeenCalledWith('2878')
+        // fireEvent returns false when a handler prevented the default action: the link is not followed.
+        expect(followed).toBe(false)
     })
 
     it('publishes its height for what sticks under it, 0 when it scrolls with the page', () => {

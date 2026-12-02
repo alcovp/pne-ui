@@ -37,9 +37,14 @@ describe('PneCopyText', () => {
         expect(control.textContent).toBe('id 311056')
         expect(control.tabIndex).toBe(0)
         expect(control.getAttribute('data-copy-state')).toBe('idle')
-        // The icon comes first, the value after it; the glyph waits at 40% until the pointer is over the value.
+        // The icon comes first, the value after it; the glyph rests in the grey of the row actions (Neutral/600).
         expect(control.firstElementChild).toBe(icon(control))
-        expect(window.getComputedStyle(icon(control)).opacity).toBe('0.4')
+        // jsdom ignores specificity, so the rule is read from the sheet.
+        const restRule = Array.from(document.styleSheets)
+            .flatMap(sheet => Array.from(sheet.cssRules))
+            .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+            .find(rule => /\[data-pne-copy-icon\]:not\(\[data-copied\]\)$/.test(rule.selectorText))
+        expect(restRule?.style.getPropertyValue('color')).toBe('#6E747A')
         expect(window.getComputedStyle(control).cursor).toBe('pointer')
 
         await act(async () => {
@@ -49,7 +54,7 @@ describe('PneCopyText', () => {
         expect(onCopy).toHaveBeenCalledTimes(1)
         expect(control.getAttribute('data-copy-state')).toBe('copied')
         expect(icon(control).getAttribute('data-copied')).toBe('true')
-        expect(window.getComputedStyle(icon(control)).opacity).toBe('1')
+        expect(window.getComputedStyle(icon(control)).color).toBe('rgb(43, 165, 93)')
         expect(showInfo).not.toHaveBeenCalled()
 
         act(() => {

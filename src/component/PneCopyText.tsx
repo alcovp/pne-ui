@@ -1,13 +1,13 @@
 import {Box, type SxProps, type Theme} from '@mui/material'
 import type {SystemStyleObject} from '@mui/system'
 import * as React from 'react'
+import {resolvePneSemanticPalette} from '../createTheme'
+import {PNE_DARK_COLORS, PNE_NEUTRAL_RAMP} from '../themeColors'
 
 import {PneCopyIcon, usePneCopyFeedback} from './PneCopyIcon'
 
 /** A pointer that travels this far with its button held is selecting text, not asking for a copy. */
 const SELECTION_DRAG_PX = 3
-/** The copy glyph at rest: the colour of the value at 40%, as the row actions of the order page. */
-const ICON_REST_OPACITY = 0.4
 
 /** True when the page's text selection touches the element: the click that ended it selected, it did not ask. */
 const hasTextSelectionWithin = (element: HTMLElement): boolean => {
@@ -30,12 +30,14 @@ const ROOT_SX = (theme: Theme): SystemStyleObject<Theme> => ({
     cursor: 'pointer',
     outline: 'none',
     userSelect: 'text',
-    '& [data-pne-copy-icon]': {
-        opacity: ICON_REST_OPACITY,
-        transition: theme.transitions.create('opacity', {duration: theme.transitions.duration.shortest}),
+    // The copy glyph at rest is the grey of the row actions (Neutral/600), not a faded value: it reads as a control.
+    // The pointer gives it the link colour; a done copy keeps the green check of PneCopyIcon.
+    '& [data-pne-copy-icon]:not([data-copied])': {
+        color: theme.palette.mode === 'dark' ? PNE_DARK_COLORS.textMuted : PNE_NEUTRAL_RAMP[600],
+        transition: theme.transitions.create('color', {duration: theme.transitions.duration.shortest}),
     },
-    '&:hover [data-pne-copy-icon], &:focus-visible [data-pne-copy-icon], & [data-pne-copy-icon][data-copied]': {
-        opacity: 1,
+    '&:hover [data-pne-copy-icon]:not([data-copied]), &:focus-visible [data-pne-copy-icon]:not([data-copied])': {
+        color: resolvePneSemanticPalette(theme).link,
     },
     '&:focus-visible': {
         outline: `2px solid ${theme.palette.primary.main}`,

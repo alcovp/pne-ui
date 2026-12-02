@@ -161,31 +161,39 @@ const CompactControls = ({children}: {children: React.ReactNode}) => {
 
 type EntityLabelProps = {
     entity: PnePageHeaderEntity
-    copyable: boolean
+    /** The crumb is a link (to the entity's own page): a click on the id copies it instead of following. */
+    insideLink: boolean
     labels: PnePageHeaderLabels
 }
 
-const EntityLabel = ({entity, copyable, labels}: EntityLabelProps) => (
+// The crumb of the entity reads the same on every page: the copy icon and the id, then the name in bold. In a
+// crumb that links to the entity's own page the id still copies; the name follows the link.
+const stopFollowing = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+}
+
+const EntityLabel = ({entity, insideLink, labels}: EntityLabelProps) => (
     <Box component='span' sx={{alignItems: 'center', display: 'inline-flex', gap: '8px', minWidth: 0}}>
-        {copyable ? (
-            // The id copies like every value of the system (PneCopyText): no snackbar, the icon turns into a check.
-            <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
+        {/* The id copies like every value of the system (PneCopyText): no snackbar, the icon turns into a check. */}
+        <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
+            <Box
+                component='span'
+                sx={{display: 'inline-flex', flexShrink: 0}}
+                onClick={insideLink ? stopFollowing : undefined}
+            >
                 <PneCopyText
                     value={entity.id}
                     failureMessage={labels.copyFailed}
                     {...createAutoTestAttributes('copy-entity-id')}
                     sx={{color: 'primary.main', flexShrink: 0, fontWeight: 400}}
                 />
-            </Tooltip>
-        ) : (
-            <Box component='span' sx={{flexShrink: 0, fontWeight: 400}}>
-                {entity.id}
             </Box>
-        )}
+        </Tooltip>
         {entity.name && (
             <Box
                 component='span'
-                sx={{minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
+                sx={{fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
             >
                 {entity.name}
             </Box>
@@ -242,10 +250,9 @@ export const PnePageHeader = ({
             if (item.id !== entity.crumbId) {
                 return item
             }
-            const copyable = item.type === 'text'
             return {
                 ...item,
-                label: <EntityLabel entity={entity} copyable={copyable} labels={labels} />,
+                label: <EntityLabel entity={entity} insideLink={item.type !== 'text'} labels={labels} />,
                 tooltip: entity.name ? `${entity.id} ${entity.name}` : entity.id,
                 keepVisible: true,
                 endAdornment: entity.link ? <EntityLink link={entity.link} linkComponent={linkComponent} /> : undefined,
