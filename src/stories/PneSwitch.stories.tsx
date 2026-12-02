@@ -1,7 +1,7 @@
 import * as React from 'react'
 import {Box, FormControlLabel, Stack, Typography} from '@mui/material'
 import {Meta, StoryObj} from '@storybook/react-webpack5'
-import {PneSwitch, type PneSwitchSize} from '../index'
+import {PneLabeledSwitch, PneSwitch, type PneSwitchSize} from '../index'
 
 export default {
     title: 'pne-ui/PneSwitch',
@@ -38,13 +38,9 @@ const MATRIX_COLUMNS: MatrixColumn[] = [
     {label: 'Loading', props: {'data-pne-state': 'loading'}},
 ]
 
-// Figma «С подписью»: the label is 14/20 and 8px from the switch, grey when the switch is disabled.
+// Figma «С подписью» (Switcher/Set): PneLabeledSwitch, the text 14/20 is 8px from the track, grey when
+// the switch is disabled.
 const LABELLED_COLUMNS = MATRIX_COLUMNS.filter(column => column.label !== 'Pressed')
-const SWITCH_LABEL_SX = {
-    ml: 0,
-    mr: 0,
-    '& .MuiFormControlLabel-label': {fontSize: 14, lineHeight: '20px', ml: '-3px', whiteSpace: 'nowrap'},
-} as const
 
 const MATRIX_ROWS: Array<{size: PneSwitchSize; checked: boolean}> = [
     {size: 'medium', checked: true},
@@ -236,12 +232,12 @@ export const WithLabel: Story = {
                             </Box>
                             {LABELLED_COLUMNS.map(column => (
                                 <td key={column.label}>
-                                    <FormControlLabel
-                                        control={
-                                            <PneSwitch checked={checked} onChange={() => undefined} {...column.props} />
-                                        }
+                                    <PneLabeledSwitch
+                                        checked={checked}
+                                        onChange={() => undefined}
                                         label='Уведомления о выплатах'
-                                        sx={SWITCH_LABEL_SX}
+                                        containerSx={{whiteSpace: 'nowrap'}}
+                                        {...column.props}
                                     />
                                 </td>
                             ))}
@@ -250,17 +246,38 @@ export const WithLabel: Story = {
                 </tbody>
             </Box>
             <Stack spacing={1}>
-                <FormControlLabel
-                    control={<PneSwitch defaultChecked size='medium' />}
-                    label='Medium switch'
-                    sx={SWITCH_LABEL_SX}
-                />
-                <FormControlLabel
-                    control={<PneSwitch defaultChecked size='small' />}
-                    label='Small switch'
-                    sx={SWITCH_LABEL_SX}
+                <PneLabeledSwitch defaultChecked size='medium' label='Medium switch' />
+                <PneLabeledSwitch defaultChecked size='small' label='Small switch' />
+                <PneLabeledSwitch
+                    defaultChecked
+                    label='Partial refunds'
+                    helperText='Refund a part of the payment amount'
                 />
             </Stack>
+        </Stack>
+    ),
+}
+
+// UI Kit ADR-0022: in a form row with a field label the switch is followed by its state, which
+// changes with it; without a field label it is followed by the name of the feature.
+export const FormRow: Story = {
+    parameters: {controls: {disable: true}},
+    render: () => (
+        <Stack spacing={2} sx={{p: 3}}>
+            {[
+                {label: 'Partial refunds', props: {defaultChecked: true}},
+                {label: 'Use 3-D Secure flow', props: {}},
+                {label: 'Two-factor authentication', props: {checked: true, readOnly: true}},
+                {label: 'Test mode', props: {disabled: true}},
+            ].map(row => (
+                <Stack key={row.label} direction='row' sx={{alignItems: 'center', gap: '12px'}}>
+                    <Typography sx={{width: 200, fontSize: 14, lineHeight: '20px', color: 'text.secondary'}}>
+                        {row.label}
+                    </Typography>
+                    <PneLabeledSwitch {...row.props} />
+                </Stack>
+            ))}
+            <PneLabeledSwitch defaultChecked label='Partial refunds' />
         </Stack>
     ),
 }

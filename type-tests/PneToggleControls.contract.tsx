@@ -5,6 +5,8 @@ import {
     type PneCheckboxProps,
     PneLabeledCheckbox,
     type PneLabeledCheckboxProps,
+    PneLabeledSwitch,
+    type PneLabeledSwitchProps,
     PneSwitch,
     type PneSwitchChangeHandler,
     type PneSwitchProps,
@@ -34,6 +36,12 @@ const labeledProps: PneLabeledCheckboxProps = {
     helperText: 'Selection help',
     label: 'Select all',
 }
+const labeledSwitchProps: PneLabeledSwitchProps = {
+    checked: true,
+    helperText: 'Applies after Save',
+    readOnly: false,
+    size: 'small',
+}
 const asyncSwitchChange: PneSwitchChangeHandler = async (event, checked) => {
     const input: HTMLInputElement = event.currentTarget
     const nextChecked: boolean = checked
@@ -48,6 +56,8 @@ const validCreateElements = [
     React.createElement(PneCheckbox, {...checkboxProps, ref: rootRef}),
     React.createElement(PneSwitch, {...switchProps, ref: rootRef}),
     React.createElement(PneLabeledCheckbox, {...labeledProps, ref: rootRef}),
+    React.createElement(PneLabeledSwitch, {...labeledSwitchProps, ref: rootRef}),
+    React.createElement(PneLabeledSwitch, {label: 'Partial refunds', onChange: asyncSwitchChange}),
 ]
 
 const validContracts = <>

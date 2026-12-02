@@ -57,6 +57,8 @@ export {PneCheckbox} from '../component/PneCheckbox'
 export type {PneCheckboxProps, PneCheckboxSize} from '../component/PneCheckbox'
 export {PneLabeledCheckbox} from '../component/PneLabeledCheckbox'
 export type {PneLabeledCheckboxProps} from '../component/PneLabeledCheckbox'
+export {PneLabeledSwitch} from '../component/PneLabeledSwitch'
+export type {PneLabeledSwitchProps} from '../component/PneLabeledSwitch'
 export {default as PneSwitch} from '../component/PneSwitch'
 export type {
     PneSwitchChangeHandler,

@@ -4,7 +4,15 @@ import type {SwitchOwnerState} from '@mui/material/Switch'
 import {createTheme, ThemeProvider} from '@mui/material/styles'
 import * as React from 'react'
 
-import {PneCheckbox, PneField, PneLabeledCheckbox, PneSwitch, PneThemeProvider, type Skin} from '../src'
+import {
+    PneCheckbox,
+    PneField,
+    PneLabeledCheckbox,
+    PneLabeledSwitch,
+    PneSwitch,
+    PneThemeProvider,
+    type Skin,
+} from '../src'
 
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -1236,5 +1244,44 @@ describe('PneLabeledCheckbox (UI Kit Checkboxes/Set)', () => {
 
         fireEvent.click(screen.getByText('Adds about 4k rows'))
         expect((screen.getByRole('checkbox', {name: 'Include declined'}) as HTMLInputElement).checked).toBe(false)
+    })
+})
+
+describe('PneLabeledSwitch', () => {
+    it('shows the state after an uncontrolled switch and follows its value', () => {
+        render(<PneLabeledSwitch name='refunds' />)
+        const control = screen.getByRole('switch', {name: 'Disabled'})
+
+        fireEvent.click(control)
+
+        expect(screen.getByRole('switch', {name: 'Enabled'})).toBe(control)
+        expect((control as HTMLInputElement).checked).toBe(true)
+    })
+
+    it('shows the state of a controlled switch and calls back with the new value', () => {
+        const onChange = jest.fn()
+        const {rerender} = render(<PneLabeledSwitch checked={false} onChange={onChange} />)
+
+        fireEvent.click(screen.getByRole('switch', {name: 'Disabled'}))
+        expect(onChange).toHaveBeenCalledWith(expect.anything(), true)
+
+        rerender(<PneLabeledSwitch checked onChange={onChange} />)
+        expect(screen.getByRole('switch', {name: 'Enabled'})).toBeTruthy()
+    })
+
+    it('keeps a feature name that does not change and links the description', () => {
+        render(<PneLabeledSwitch defaultChecked label='Partial refunds' helperText='Refund a part' />)
+        const control = screen.getByRole('switch', {name: 'Partial refunds'})
+
+        fireEvent.click(control)
+
+        expect(screen.getByRole('switch', {name: 'Partial refunds'})).toBe(control)
+        const description = screen.getByText('Refund a part')
+        expect(getDescriptionIds(control)).toContain(description.id)
+    })
+
+    it('greys the text of a disabled switch', () => {
+        render(<PneLabeledSwitch disabled />)
+        expect(screen.getByText('Disabled').classList.contains('Mui-disabled')).toBe(true)
     })
 })
