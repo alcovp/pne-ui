@@ -15,7 +15,6 @@ const JUSTIFY: Record<string, string> = {
 // UI Kit Button-group-sm: the white shell, 4px around the buttons and between them, a 1px ring, radius 6.
 const shellSx: SxProps<Theme> = theme => ({
     ...tableControlShellLook(resolvePneSemanticPalette(theme), 'actions'),
-    borderRadius: '6px',
     display: 'inline-flex',
 })
 

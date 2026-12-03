@@ -82,13 +82,13 @@ describe('PneTable control size', () => {
             expect(currentPage.height).toBe('24px')
             expect(currentPage.minWidth).toBe('24px')
 
-            // UI Kit Button group: a white shell with a ring, 4px around its controls and between them.
+            // UI Kit Button group: a white shell with a ring, radius 6, 4px around its controls and between them.
             for (const id of ['page-navigation', 'page-sizes']) {
                 const shell = window.getComputedStyle(band.querySelector(`[data-autotest="${id}"]`) as Element)
                 expect(shell.gap).toBe('4px')
                 expect(shell.padding).toBe('4px')
                 expect(shell.minHeight).toBe('32px')
-                expect(shell.borderRadius).toBe('8px')
+                expect(shell.borderRadius).toBe('6px')
                 expect(shell.backgroundColor).toBe('rgb(255, 255, 255)')
             }
             // Groups in one row stand 8px apart; on a narrow screen the rows they wrap onto stand 4px apart.

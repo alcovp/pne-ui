@@ -46,7 +46,7 @@ export const createTableControlActiveStyle = (theme: Theme): SystemStyleObject<T
 
 /**
  * The shell of a group of band controls: 32px high with 4px around its 24px controls and 4px between
- * them, radius 8, a 1px inner ring. `actions` is the white shell of the UI Kit Button group (the
+ * them, radius 6, a 1px inner ring. `actions` is the white shell of the UI Kit Button group (the
  * pagination, the page sizes: actions on the rows); `tabs` is the grey one of the UI Kit Tabs (the
  * views: one of them is picked).
  */
