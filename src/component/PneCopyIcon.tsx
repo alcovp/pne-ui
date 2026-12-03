@@ -2,7 +2,7 @@ import {Box, type SxProps, type Theme} from '@mui/material'
 import * as React from 'react'
 
 import {copyTextToClipboard} from './copyTextToClipboard'
-import {overlayActions} from './overlay/overlayStore'
+import {showTransientError} from './overlay/snackbarQueue'
 
 /** How long the copy icon stays a check mark after a copy. */
 export const PNE_COPY_FEEDBACK_MS = 1500
@@ -158,7 +158,7 @@ export const usePneCopyFeedback = ({failureMessage}: PneCopyFeedbackOptions = {}
             }
             if (!done) {
                 if (failureMessage) {
-                    overlayActions.showTransientError({message: failureMessage})
+                    showTransientError({message: failureMessage})
                 }
                 return false
             }

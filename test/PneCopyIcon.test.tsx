@@ -1,7 +1,7 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import * as React from 'react'
 
-import {overlayActions, PNE_COPY_FEEDBACK_MS, PneCopyIcon, usePneCopyFeedback} from '../src'
+import {overlayActions, PNE_COPY_FEEDBACK_MS, PneCopyIcon, useOverlayStore, usePneCopyFeedback} from '../src'
 
 const CopyField = ({text, failureMessage}: {text: string; failureMessage?: string}) => {
     const {copied, copy} = usePneCopyFeedback({failureMessage})
@@ -58,13 +58,15 @@ describe('PneCopyIcon and usePneCopyFeedback', () => {
             value: {writeText: jest.fn(() => Promise.reject(new Error('denied')))},
         })
         Object.defineProperty(document, 'execCommand', {configurable: true, value: () => false})
-        const showTransientError = jest.spyOn(overlayActions, 'showTransientError').mockImplementation(() => undefined)
+        useOverlayStore.getState().clearSnackbars()
         render(<CopyField text='311056' failureMessage='Failed to copy text' />)
 
         await act(async () => {
             fireEvent.click(screen.getByRole('button'))
         })
         expect(screen.getByTestId('icon').getAttribute('data-copied')).toBeNull()
-        expect(showTransientError).toHaveBeenCalledWith({message: 'Failed to copy text'})
+        expect(useOverlayStore.getState().snackbars).toEqual([
+            expect.objectContaining({message: 'Failed to copy text', variant: 'error', autoHideMs: 5000}),
+        ])
     })
 })

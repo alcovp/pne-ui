@@ -1,7 +1,7 @@
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import * as React from 'react'
 
-import {overlayActions, PNE_COPY_FEEDBACK_MS, PneCopyText} from '../src'
+import {overlayActions, PNE_COPY_FEEDBACK_MS, PneCopyText, useOverlayStore} from '../src'
 
 describe('PneCopyText', () => {
     const originalClipboard = navigator.clipboard
@@ -112,7 +112,7 @@ describe('PneCopyText', () => {
             value: {writeText: jest.fn(() => Promise.reject(new Error('denied')))},
         })
         Object.defineProperty(document, 'execCommand', {configurable: true, value: () => false})
-        const showTransientError = jest.spyOn(overlayActions, 'showTransientError').mockImplementation(() => undefined)
+        useOverlayStore.getState().clearSnackbars()
         const onCopy = jest.fn()
         render(<PneCopyText value='311056' failureMessage='Failed to copy text' onCopy={onCopy} />)
 
@@ -121,7 +121,9 @@ describe('PneCopyText', () => {
         })
 
         expect(screen.getByRole('button').getAttribute('data-copy-state')).toBe('idle')
-        expect(showTransientError).toHaveBeenCalledWith({message: 'Failed to copy text'})
+        expect(useOverlayStore.getState().snackbars).toEqual([
+            expect.objectContaining({message: 'Failed to copy text', variant: 'error', autoHideMs: 5000}),
+        ])
         expect(onCopy).not.toHaveBeenCalled()
     })
 

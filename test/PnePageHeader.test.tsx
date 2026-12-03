@@ -161,7 +161,8 @@ describe('PnePageHeader', () => {
         Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})
         const overlay = jest.requireActual('../src/component/overlay/overlayStore').overlayActions
         const showInfo = jest.spyOn(overlay, 'showInfo').mockImplementation(() => undefined)
-        const showTransientError = jest.spyOn(overlay, 'showTransientError').mockImplementation(() => undefined)
+        const {useOverlayStore} = jest.requireActual('../src/component/overlay/snackbarQueue')
+        useOverlayStore.getState().clearSnackbars()
         const execCommand = Object.getOwnPropertyDescriptor(document, 'execCommand')
         try {
             render(
@@ -193,10 +194,12 @@ describe('PnePageHeader', () => {
                 fireEvent.click(navigation.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement)
             })
             expect(icon().getAttribute('data-copied')).toBeNull()
-            expect(showTransientError).toHaveBeenCalledWith({message: 'Failed to copy text'})
+            expect(useOverlayStore.getState().snackbars).toEqual([
+                expect.objectContaining({message: 'Failed to copy text', variant: 'error', autoHideMs: 5000}),
+            ])
         } finally {
             showInfo.mockRestore()
-            showTransientError.mockRestore()
+            useOverlayStore.getState().clearSnackbars()
             if (execCommand) Object.defineProperty(document, 'execCommand', execCommand)
             else delete (document as {execCommand?: unknown}).execCommand
             jest.useRealTimers()

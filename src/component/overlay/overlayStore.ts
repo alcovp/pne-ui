@@ -2,57 +2,18 @@ import React from 'react'
 import type {SxProps, Theme} from '@mui/material/styles'
 import {resolvePneSemanticPalette} from '../../createTheme'
 import {Button} from '@mui/material'
-import {create} from 'zustand'
-import type {ErrorSnackbarOptions, OverlayState, SnackbarOptions, SnackbarVariant, UndoSnackbarOptions} from './types'
+import type {ErrorSnackbarOptions, SnackbarOptions, SnackbarVariant, UndoSnackbarOptions} from './types'
 import {reportMissingOverlayHost} from './overlayRuntime'
 import {normalizePaynetError} from './paynetError'
 import {PaynetErrorContent} from './PaynetErrorContent'
+import {makeId, showTransientError, useOverlayStore} from './snackbarQueue'
 
-const defaultAutoHideMs = 5000
+export {useOverlayStore} from './snackbarQueue'
 
 // The label of a toast's action reads as the primary text on the soft fill, whatever the skin.
 const toastActionSx: SxProps<Theme> = theme => ({
     color: resolvePneSemanticPalette(theme).toast.title,
 })
-
-const makeId = () => {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return crypto.randomUUID()
-    }
-    return `snackbar-${Date.now()}-${Math.random().toString(16).slice(2)}`
-}
-
-export const useOverlayStore = create<OverlayState>(set => ({
-    snackbars: [],
-    enqueueSnackbar: snackbar =>
-        set(state => {
-            const id = snackbar.id ?? makeId()
-            if (state.snackbars.some(current => current.id === id)) {
-                return state
-            }
-
-            const hasExplicitAutoHideMs = Object.prototype.hasOwnProperty.call(snackbar, 'autoHideMs')
-            const variant = snackbar.variant ?? 'info'
-
-            return {
-                snackbars: [
-                    ...state.snackbars,
-                    {
-                        ...snackbar,
-                        id,
-                        variant,
-                        autoHideMs: hasExplicitAutoHideMs
-                            ? snackbar.autoHideMs
-                            : variant === 'error'
-                              ? undefined
-                              : defaultAutoHideMs,
-                    },
-                ],
-            }
-        }),
-    removeSnackbar: id => set(state => ({snackbars: state.snackbars.filter(snack => snack.id !== id)})),
-    clearSnackbars: () => set({snackbars: []}),
-}))
 
 const showWithVariant = (variant: SnackbarVariant) => (snackbar: Omit<SnackbarOptions, 'variant'>) => {
     reportMissingOverlayHost(`show${variant.charAt(0).toUpperCase()}${variant.slice(1)}`)
@@ -87,15 +48,7 @@ export const overlayActions = {
     },
     showSuccess: showWithVariant('success'),
     showError,
-    /** Shows an error snackbar that auto-hides after the standard 5000 ms transient timeout. */
-    showTransientError: (snackbar: Omit<SnackbarOptions, 'variant' | 'autoHideMs'>) => {
-        reportMissingOverlayHost('showTransientError')
-        useOverlayStore.getState().enqueueSnackbar({
-            ...snackbar,
-            variant: 'error',
-            autoHideMs: defaultAutoHideMs,
-        })
-    },
+    showTransientError,
     showWarning: showWithVariant('warning'),
     showInfo: showWithVariant('info'),
     /**
