@@ -223,7 +223,8 @@ describe('PneBreadcrumbs', () => {
                         href: '/paynet-ui/gates/311056',
                         id: 'gate',
                         keepVisible: true,
-                        label: '311056 Gate name',
+                        label: 'Gate name',
+                        startAdornment: <button type='button'>311056</button>,
                         type: 'link',
                     },
                     {id: 'properties', label: 'Properties', type: 'text'},
@@ -244,11 +245,15 @@ describe('PneBreadcrumbs', () => {
         })
 
         const moreButton = within(navigation).getByRole('button', {name: 'More pages'})
-        const entityLink = within(navigation).getByRole('link', {name: '311056 Gate name'})
+        const entityLink = within(navigation).getByRole('link', {name: 'Gate name'})
         expect(entityLink.getAttribute('href')).toBe('/paynet-ui/gates/311056')
         const ordersLink = within(navigation).getByRole('link', {name: 'Orders'})
         expect(entityLink.contains(ordersLink)).toBe(false)
         expect(ordersLink.closest('[data-pne-breadcrumb-keep="true"]')).not.toBeNull()
+        const idButton = within(navigation).getByRole('button', {name: '311056'})
+        expect(entityLink.contains(idButton)).toBe(false)
+        expect(idButton.closest('[data-pne-breadcrumb-keep="true"]')).not.toBeNull()
+        expect(idButton.compareDocumentPosition(entityLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
         expect(within(navigation).getByText('Properties')).not.toBeNull()
         expect(within(navigation).queryByRole('link', {name: 'Gates'})).toBeNull()
 

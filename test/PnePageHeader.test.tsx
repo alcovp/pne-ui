@@ -146,12 +146,19 @@ describe('PnePageHeader', () => {
         )
 
         const navigation = screen.getByRole('navigation', {name: 'Path'})
-        const entityCrumb = within(navigation).getByRole('link', {name: '311056 Gate name'})
+        // The name alone is the link: the id before it copies, the orders link after it leads elsewhere, and
+        // neither takes the underline of the crumb's link.
+        const entityCrumb = within(navigation).getByRole('link', {name: 'Gate name'})
         expect(entityCrumb.getAttribute('href')).toBe('/paynet-ui/settings/react-gates/view/id/311056')
-        // The id copies on the tab pages too; the copy icon stands inside the crumb as on the entity's own page.
-        expect(entityCrumb.querySelector('[data-autotest="copy-entity-id"]')).not.toBeNull()
+        const copyButton = navigation.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement
+        expect(copyButton.textContent).toBe('311056')
+        expect(entityCrumb.contains(copyButton)).toBe(false)
         const ordersAnchor = within(navigation).getByRole('link', {name: 'Orders'})
         expect(entityCrumb.contains(ordersAnchor)).toBe(false)
+        const place = entityCrumb.closest('[data-pne-breadcrumb-keep="true"]') as HTMLElement
+        expect(place.contains(copyButton)).toBe(true)
+        expect(place.contains(ordersAnchor)).toBe(true)
+        expect(copyButton.compareDocumentPosition(entityCrumb) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
         expect(within(navigation).getByText('Properties').closest('[aria-current="page"]')).not.toBeNull()
     })
 
@@ -239,7 +246,7 @@ describe('PnePageHeader', () => {
         expect(writeText).toHaveBeenCalledWith('2692')
     })
 
-    it("copies the id from an entity's crumb that links to the entity's page, without following the link", async () => {
+    it("copies the id beside an entity's crumb that links to the entity's page: the id stands outside the link", async () => {
         const writeText = jest.fn(() => Promise.resolve())
         Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText}})
         const editTrail: readonly PneBreadcrumbItem[] = [
@@ -265,13 +272,29 @@ describe('PnePageHeader', () => {
         expect(copyButton.textContent).toBe('2878')
         const name = screen.getByText('ErwinManager-Support')
         expect(window.getComputedStyle(name).fontWeight).toBe('700')
-        let followed = true
+        expect(name.closest('a')?.getAttribute('href')).toBe('/paynet-ui/settings/users/react-employee/view/id/2878')
+        expect(copyButton.closest('a')).toBeNull()
         await act(async () => {
-            followed = fireEvent.click(copyButton)
+            fireEvent.click(copyButton)
         })
         expect(writeText).toHaveBeenCalledWith('2878')
-        // fireEvent returns false when a handler prevented the default action: the link is not followed.
-        expect(followed).toBe(false)
+    })
+
+    it("keeps the crumb's own label as the link when the entity has no name", () => {
+        render(
+            <PnePageHeader
+                breadcrumbs={gateTabTrail}
+                entity={{crumbId: 'gate', id: '311056'}}
+                labels={{breadcrumbs: 'Path'}}
+            />,
+        )
+
+        const navigation = screen.getByRole('navigation', {name: 'Path'})
+        const entityCrumb = within(navigation).getByRole('link', {name: 'Gate'})
+        expect(entityCrumb.getAttribute('href')).toBe('/paynet-ui/settings/react-gates/view/id/311056')
+        const copyButton = navigation.querySelector('[data-autotest="copy-entity-id"]') as HTMLElement
+        expect(copyButton.textContent).toBe('311056')
+        expect(entityCrumb.contains(copyButton)).toBe(false)
     })
 
     it('publishes its height for what sticks under it, 0 when it scrolls with the page', () => {

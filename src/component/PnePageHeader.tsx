@@ -159,47 +159,66 @@ const CompactControls = ({children}: {children: React.ReactNode}) => {
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
 }
 
-type EntityLabelProps = {
+type EntityIdProps = {
     entity: PnePageHeaderEntity
-    /** The crumb is a link (to the entity's own page): a click on the id copies it instead of following. */
-    insideLink: boolean
     labels: PnePageHeaderLabels
 }
 
-// The crumb of the entity reads the same on every page: the copy icon and the id, then the name in bold. In a
-// crumb that links to the entity's own page the id still copies; the name follows the link.
-const stopFollowing = (event: React.MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
-}
+// The crumb of the entity reads the same on every page: the copy icon and the id, then the name in bold. The
+// id copies like every value of the system (PneCopyText): no snackbar, the icon turns into a check.
+const EntityId = ({entity, labels}: EntityIdProps) => (
+    <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
+        <Box component='span' sx={{display: 'inline-flex', flexShrink: 0}}>
+            <PneCopyText
+                value={entity.id}
+                failureMessage={labels.copyFailed}
+                {...createAutoTestAttributes('copy-entity-id')}
+                sx={{color: 'primary.main', flexShrink: 0, fontWeight: 400}}
+            />
+        </Box>
+    </Tooltip>
+)
 
-const EntityLabel = ({entity, insideLink, labels}: EntityLabelProps) => (
-    <Box component='span' sx={{alignItems: 'center', display: 'inline-flex', gap: '8px', minWidth: 0}}>
-        {/* The id copies like every value of the system (PneCopyText): no snackbar, the icon turns into a check. */}
-        <Tooltip title={labels.copy ?? ''} disableHoverListener={!labels.copy}>
-            <Box
-                component='span'
-                sx={{display: 'inline-flex', flexShrink: 0}}
-                onClick={insideLink ? stopFollowing : undefined}
-            >
-                <PneCopyText
-                    value={entity.id}
-                    failureMessage={labels.copyFailed}
-                    {...createAutoTestAttributes('copy-entity-id')}
-                    sx={{color: 'primary.main', flexShrink: 0, fontWeight: 400}}
-                />
-            </Box>
-        </Tooltip>
-        {entity.name && (
-            <Box
-                component='span'
-                sx={{fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
-            >
-                {entity.name}
-            </Box>
-        )}
+const EntityName = ({children}: {children: React.ReactNode}) => (
+    <Box
+        component='span'
+        sx={{fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
+    >
+        {children}
     </Box>
 )
+
+// The id and the name are two actions, so they stand apart: the id copies and stays outside the crumb's link,
+// the name is the crumb itself and alone takes the link's underline. A link needs words to stand on: without
+// the entity's name it keeps the crumb's own label.
+const entityCrumb = (
+    item: PneBreadcrumbItem,
+    entity: PnePageHeaderEntity,
+    labels: PnePageHeaderLabels,
+    linkComponent: React.ElementType,
+): PneBreadcrumbItem => {
+    const id = <EntityId entity={entity} labels={labels} />
+    const name = entity.name || (item.type === 'text' ? undefined : item.label)
+    const shared = {
+        keepVisible: true,
+        endAdornment: entity.link ? <EntityLink link={entity.link} linkComponent={linkComponent} /> : undefined,
+    }
+    if (!name) {
+        return {...item, ...shared, label: id, tooltip: entity.id}
+    }
+    return {
+        ...item,
+        ...shared,
+        label: <EntityName>{name}</EntityName>,
+        tooltip: entity.name || (item.tooltip ?? item.label),
+        // 8px between the id and the name: the trail keeps 4px between a crumb and its adornments.
+        startAdornment: (
+            <Box component='span' sx={{display: 'inline-flex', flexShrink: 0, marginRight: '4px'}}>
+                {id}
+            </Box>
+        ),
+    }
+}
 
 type EntityLinkProps = {
     link: NonNullable<PnePageHeaderEntity['link']>
@@ -246,18 +265,9 @@ export const PnePageHeader = ({
         if (!entity) {
             return breadcrumbs
         }
-        return breadcrumbs.map(item => {
-            if (item.id !== entity.crumbId) {
-                return item
-            }
-            return {
-                ...item,
-                label: <EntityLabel entity={entity} insideLink={item.type !== 'text'} labels={labels} />,
-                tooltip: entity.name ? `${entity.id} ${entity.name}` : entity.id,
-                keepVisible: true,
-                endAdornment: entity.link ? <EntityLink link={entity.link} linkComponent={linkComponent} /> : undefined,
-            }
-        })
+        return breadcrumbs.map(item =>
+            item.id === entity.crumbId ? entityCrumb(item, entity, labels, linkComponent) : item,
+        )
     }, [breadcrumbs, entity, labels, linkComponent])
 
     // The trail asks for its folded width only: anything wider it takes from the free room, and PneBreadcrumbs

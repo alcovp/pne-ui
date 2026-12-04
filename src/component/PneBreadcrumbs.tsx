@@ -27,6 +27,8 @@ type PneBreadcrumbBaseItem = {
     tooltip?: React.ReactNode
     /** Stays in the trail when its middle folds into "...": the crumb of the entity the page shows. */
     keepVisible?: boolean
+    /** Shown right before the crumb, in its place in the trail and outside its link: a value to copy, a mark. */
+    startAdornment?: React.ReactNode
     /** Shown right after the crumb, in its place in the trail and outside its link: a related link, a mark. */
     endAdornment?: React.ReactNode
 }
@@ -129,6 +131,14 @@ const getItemAutoTestId = (item: PneBreadcrumbItem): string | undefined => {
     return undefined
 }
 
+// The type of a crumb; an adornment stands outside the crumb and reads the same.
+const crumbTypography = {
+    fontFamily: 'Arial, sans-serif',
+    fontSize: '14px',
+    letterSpacing: '0%',
+    lineHeight: '24px',
+} as const
+
 const getItemSx =
     (item: PneBreadcrumbItem, index: number, total: number): SxProps<Theme> =>
     theme => {
@@ -143,11 +153,8 @@ const getItemSx =
                   ? theme.palette.text.primary
                   : theme.palette.text.secondary,
             display: 'flex',
-            fontFamily: 'Arial, sans-serif',
-            fontSize: '14px',
+            ...crumbTypography,
             fontWeight: current ? 700 : 400,
-            letterSpacing: '0%',
-            lineHeight: '24px',
             verticalAlign: 'middle',
         }
     }
@@ -370,19 +377,21 @@ export const PneBreadcrumbs = ({
 
     const renderItem = (item: PneBreadcrumbItem, index: number): React.ReactNode => {
         const crumb = renderCrumb(item, index)
-        if (!item.endAdornment && !item.keepVisible) {
+        if (!item.startAdornment && !item.endAdornment && !item.keepVisible) {
             return crumb
         }
 
-        // The adornment shares the crumb's place in the trail and stays out of its link; the mark lets a
-        // header measure the trail folded around the crumbs that keep their place.
+        // An adornment shares the crumb's place in the trail and stays out of its link: its own action shows
+        // its own hover, the link's underline stops at the link. The mark lets a header measure the trail
+        // folded around the crumbs that keep their place.
         return (
             <Box
                 key={item.id}
                 component='span'
                 data-pne-breadcrumb-keep={item.keepVisible ? 'true' : undefined}
-                sx={{alignItems: 'center', display: 'flex', gap: '4px', minWidth: 0}}
+                sx={{alignItems: 'center', display: 'flex', gap: '4px', minWidth: 0, ...crumbTypography}}
             >
+                {item.startAdornment}
                 {crumb}
                 {item.endAdornment}
             </Box>
