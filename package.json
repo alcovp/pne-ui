@@ -139,5 +139,8 @@
         "url": "https://github.com/alcovp/pne-ui/issues"
     },
     "homepage": "https://github.com/alcovp/pne-ui#readme",
-    "packageManager": "yarn@4.18.1"
+    "packageManager": "yarn@4.18.1",
+    "resolutions": {
+        "tar": "^8.0.2"
+    }
 }
