@@ -237,4 +237,74 @@ describe('the date pickers of the library', () => {
         // Every minute is in the list, not every fifth.
         expect(dialog.querySelectorAll('[aria-label="Select minutes"] li').length).toBe(60)
     })
+
+    describe('the range calendar by the width of the window', () => {
+        const originalMatchMedia = window.matchMedia
+
+        // A mouse keeps the desktop calendar at any width (MUI X checks `pointer: fine`); width queries match the given width.
+        const mockWindow = (width: number) =>
+            Object.defineProperty(window, 'matchMedia', {
+                configurable: true,
+                writable: true,
+                value: jest.fn().mockImplementation((query: string) => {
+                    const maxWidth = /max-width:\s*([\d.]+)px/.exec(query)
+                    const minWidth = /min-width:\s*([\d.]+)px/.exec(query)
+                    const widthMatches =
+                        (maxWidth !== null || minWidth !== null) &&
+                        (maxWidth === null || width <= Number(maxWidth[1])) &&
+                        (minWidth === null || width >= Number(minWidth[1]))
+
+                    return {
+                        matches: query.includes('pointer: fine') || widthMatches,
+                        media: query,
+                        onchange: null,
+                        addEventListener: jest.fn(),
+                        removeEventListener: jest.fn(),
+                        addListener: jest.fn(),
+                        removeListener: jest.fn(),
+                        dispatchEvent: jest.fn(),
+                    }
+                }),
+            })
+
+        afterEach(() => {
+            jest.restoreAllMocks()
+            Object.defineProperty(window, 'matchMedia', {
+                configurable: true,
+                writable: true,
+                value: originalMatchMedia,
+            })
+        })
+
+        const openRange = (ui: React.ReactElement) => {
+            jest.spyOn(console, 'error').mockImplementation(() => undefined)
+            jest.spyOn(console, 'log').mockImplementation(() => undefined)
+            renderPicker(ui)
+            fireEvent.click(screen.getByRole('button', {name: /choose/i}))
+
+            const dialog = screen.getByRole('dialog')
+            expect(dialog.getAttribute('aria-modal')).not.toBe('true')
+            return dialog
+        }
+
+        it.each([
+            [390, 1],
+            [600, 1],
+            [601, 2],
+        ])('at %ipx shows %i month(s)', (width, months) => {
+            mockWindow(width)
+
+            const dialog = openRange(<PneDateRangePicker value={[dayjs('2026-11-02'), DAY]} />)
+
+            expect(dialog.querySelectorAll('[role="grid"]')).toHaveLength(months)
+        })
+
+        it('leaves the number of months to the application when it passes calendars', () => {
+            mockWindow(390)
+
+            const dialog = openRange(<PneDateRangePicker calendars={2} value={[dayjs('2026-11-02'), DAY]} />)
+
+            expect(dialog.querySelectorAll('[role="grid"]')).toHaveLength(2)
+        })
+    })
 })

@@ -14,6 +14,7 @@ import {SearchUIOrderDateTypeSelect} from '../select/SearchUIOrderDateTypeSelect
 import {filtersInputSx, pickerToggleSx, SEARCH_UI_VALUE_HEIGHT, SEARCH_UI_VALUE_RADIUS} from './style'
 import {pneCalendarPopperSx} from '../../../../calendarLook'
 import PneCalendarActionBar from '../../../../PneCalendarActionBar'
+import {useRangeCalendarMonths} from '../../../../date/rangeCalendarMonths'
 import {
     createDateOnlyPickerDate,
     createDateOnlyPickerValue,
@@ -290,9 +291,7 @@ export const DateRangeCriterion = (props: Props) => {
     }
 
     const isSmallScreen = useMediaQuery('(max-width:599px)')
-    // MUI picks the desktop calendar by a fine pointer, not by width, and two of its months need 625px.
-    // Up to 600px it shows one month, the boundary of the host's own range pickers.
-    const rangeCalendarMonths = useMediaQuery('(max-width:600px)') ? 1 : 2
+    const rangeCalendarMonths = useRangeCalendarMonths()
     const stackDateTimePickers = enableTimeSelection && isSmallScreen
     const dateTimePickerWrapperSx: SxProps = stackDateTimePickers
         ? ({
