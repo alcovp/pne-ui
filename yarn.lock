@@ -10068,10 +10068,10 @@ __metadata:
     "@mui/material": ">=9.0.1 <10"
     "@mui/system": ">=9.0.1 <10"
     "@mui/x-date-pickers-pro": ^9
-    i18next: ">=21 <26"
+    i18next: ">=21 <27"
     react: ^19
     react-dom: ^19
-    react-i18next: ">=11 <17"
+    react-i18next: ">=11 <18"
   languageName: unknown
   linkType: soft
 
