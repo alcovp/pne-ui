@@ -7694,10 +7694,10 @@ __metadata:
     "@mui/x-date-pickers": ^9
     "@mui/x-date-pickers-pro": ^9
     dayjs: ^1.11.10
-    i18next: ">=21 <26"
+    i18next: ">=21 <27"
     react: ^19
     react-dom: ^19
-    react-i18next: ">=11 <17"
+    react-i18next: ">=11 <18"
   languageName: unknown
   linkType: soft
 
