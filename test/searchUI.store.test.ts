@@ -13,7 +13,6 @@ import {
 } from '../src/component/search-ui/filters/types'
 import type { SearchUIFiltersState, SearchUIRetentionSnapshot } from '../src/component/search-ui/filters/state/type'
 import {
-    applyDateOnlyTimeZone,
     createDateOnlyPickerDate,
     createDateOnlyPickerValue,
     SEARCH_UI_NON_EXACT_DEFAULT_TIME_ZONE,
@@ -856,14 +855,9 @@ describe('SearchUIFilters Zustand store', () => {
             forceSearch: true,
         })
 
-        const firstDateFrom = applyDateOnlyTimeZone(
-            dayjs().startOf('day').subtract(30, 'day'),
-            'Europe/Moscow',
-        ).toDate()
-        const firstDateTo = applyDateOnlyTimeZone(
-            dayjs().startOf('day').add(1, 'day'),
-            'Europe/Moscow',
-        ).toDate()
+        // As Wicket's DateRange.daysBefore: 30 days back from now, the end a day ahead (#174531).
+        const firstDateFrom = new Date('2026-06-15T12:00:00.000Z')
+        const firstDateTo = new Date('2026-07-16T12:00:00.000Z')
         expect(onFiltersUpdate).toHaveBeenLastCalledWith(expect.objectContaining({
             dateFrom: firstDateFrom,
             dateTo: firstDateTo,
@@ -872,14 +866,8 @@ describe('SearchUIFilters Zustand store', () => {
         jest.setSystemTime(new Date('2026-07-16T12:00:00.000Z'))
         store.getState().triggerSearch()
 
-        const nextDateFrom = applyDateOnlyTimeZone(
-            dayjs().startOf('day').subtract(30, 'day'),
-            'Europe/Moscow',
-        ).toDate()
-        const nextDateTo = applyDateOnlyTimeZone(
-            dayjs().startOf('day').add(1, 'day'),
-            'Europe/Moscow',
-        ).toDate()
+        const nextDateFrom = new Date('2026-06-16T12:00:00.000Z')
+        const nextDateTo = new Date('2026-07-17T12:00:00.000Z')
         const state = store.getState()
 
         expect(onFiltersUpdate).toHaveBeenCalledTimes(2)
