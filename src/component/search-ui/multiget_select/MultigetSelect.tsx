@@ -74,6 +74,9 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
     }, [multigetCriterion.filterType, multigetCriterion.deselectedItems, multigetCriterion.deselectedItemNames])
 
     useEffect(() => {
+        // Answers come back in any order, and only the latest request may fill the list: a slow earlier one
+        // (the empty search of a dialog just opened) replaced the result of a value pasted meanwhile (#174531).
+        let latest = true
         setLoading(true)
         getMatchLinkedItems({
             type: multigetCriterion.entityType,
@@ -84,6 +87,9 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
             criteria: linkedMultigetCriteria,
         })
             .then(entities => {
+                if (!latest) {
+                    return
+                }
                 if (!entities.length && currentPage > 1) {
                     setCurrentPage(1)
                 } else {
@@ -95,8 +101,14 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
             .catch((error: unknown) => {
                 // The application shows the error of its request; the list is free to ask again.
                 console.error(error)
-                setLoading(false)
+                if (latest) {
+                    setLoading(false)
+                }
             })
+
+        return () => {
+            latest = false
+        }
     }, [searchQuery, searchLabel, filterType, currentPage, onlyEnabledStatus, linkedMultigetCriteria])
 
     const onExcludeClick = () => {
