@@ -159,6 +159,60 @@ describe('SearchUI date-range native input Selenium contract', () => {
         expect(presetOnFiltersUpdate).not.toHaveBeenCalled()
     })
 
+    it('keeps the last count for an emptied or zero field and shows it again on blur, as Wicket does (#174531)', async () => {
+        const onFiltersUpdate = jest.fn()
+        const {container} = render(
+            <SearchUIFilters
+                autoTestId="days-before-count"
+                settingsContextName="days-before-count-context"
+                possibleCriteria={[CriterionTypeEnum.DATE_RANGE]}
+                predefinedCriteria={[CriterionTypeEnum.DATE_RANGE]}
+                initialSearchConditions={{
+                    dateRangeSpec: {
+                        dateRangeSpecType: 'DAYS_BEFORE',
+                        beforeCount: 7,
+                    },
+                }}
+                onFiltersUpdate={onFiltersUpdate}
+                config={filtersConfig}
+            />,
+        )
+        // N days back from now and the end a day ahead: the range spans N + 1 days.
+        const spannedDays = () => {
+            const {dateFrom, dateTo} = onFiltersUpdate.mock.lastCall[0]
+            return (dateTo.getTime() - dateFrom.getTime()) / (24 * 60 * 60 * 1000)
+        }
+
+        await waitFor(() => {
+            expect(onFiltersUpdate).toHaveBeenCalled()
+        })
+        expect(spannedDays()).toBe(8)
+
+        const daysInput = within(getDateCriterion(
+            container,
+            'days-before-count',
+            CriterionTypeEnum.DATE_RANGE,
+        )).getByRole<HTMLInputElement>('spinbutton', {name: 'Number of days before'})
+
+        onFiltersUpdate.mockClear()
+        fireEvent.change(daysInput, {target: {value: ''}})
+        expect(daysInput.value).toBe('')
+        fireEvent.change(daysInput, {target: {value: '0'}})
+        expect(daysInput.value).toBe('0')
+        await new Promise(resolve => setTimeout(resolve, 100))
+        expect(onFiltersUpdate).not.toHaveBeenCalled()
+
+        fireEvent.blur(daysInput)
+        expect(daysInput.value).toBe('7')
+
+        fireEvent.change(daysInput, {target: {value: '3'}})
+        await waitFor(() => {
+            expect(onFiltersUpdate).toHaveBeenCalled()
+        })
+        expect(spannedDays()).toBe(4)
+        expect(daysInput.value).toBe('3')
+    })
+
     it('anchors exact date-only fields and owner-scopes their calendars', async () => {
         const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined)
         const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => undefined)
