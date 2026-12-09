@@ -44,6 +44,9 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
     const filterType = useMultigetSelectStore()(s => s.filterType)
     const onlyEnabledStatus = useMultigetSelectStore()(s => s.onlyEnabledStatus)
     const searchString = useMultigetSelectStore()(s => s.searchString)
+    // A value copied from a table often brings a space, tab or no-break space at its edges, and the server then
+    // finds nothing; the field keeps them while typing, the search goes without them (#174531).
+    const searchQuery = searchString.trim()
     const searchLabel = useMultigetSelectStore()(s => s.searchLabel)
     const currentPage = useMultigetSelectStore()(s => s.currentPage)
     const setFilterType = useMultigetSelectStore()(s => s.setFilterType)
@@ -72,7 +75,7 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
         setLoading(true)
         getMatchLinkedItems({
             type: multigetCriterion.entityType,
-            searchString: searchLabel !== 'all' ? (searchLabel + ':' + searchString) : searchString,
+            searchString: searchLabel !== 'all' ? (searchLabel + ':' + searchQuery) : searchQuery,
             status: onlyEnabledStatus ? 'E' : null,
             startRow: (currentPage - 1) * MULTIGET_PAGE_SIZE,
             numRows: MULTIGET_PAGE_SIZE,
@@ -90,7 +93,7 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
             // .catch(raiseUIError);
             .catch(console.error)
     }, [
-        searchString,
+        searchQuery,
         searchLabel,
         filterType,
         currentPage,
@@ -123,7 +126,7 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
         LinkedEntityTypeEnum.COMPANY,
     ].some(type => type === multigetCriterion.entityType)
 
-    const showPoorSearchEngineImplementationAlert = /\s/.test(searchString) && searchLabel !== 'all'
+    const showPoorSearchEngineImplementationAlert = /\s/.test(searchQuery) && searchLabel !== 'all'
     const poorSearchEngineImplementationAlert = t('react.searchUI.poorSearchEngine')
 
     return <>
@@ -258,7 +261,8 @@ export const MultigetSelectActions = (props: MultigetSelectActionsProps) => {
     const getCurrentMultigetCriterion = (): MultigetCriterion => ({
         entityType: multigetCriterion.entityType,
         filterType,
-        searchString,
+        // The saved criterion searches without the edge spaces too, as the list in the dialog did.
+        searchString: searchString.trim(),
         selectedItems: getSelectedItemsByFilterType().map(e => e.id).join(','),
         selectedItemNames: getSelectedItemsByFilterType().map(e => e.displayName).join(','),
         deselectedItems: getDeselectedItemsByFilterType().map(e => e.id).join(','),
