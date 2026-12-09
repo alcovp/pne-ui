@@ -1,5 +1,5 @@
 import * as React from 'react'
-import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 
 import {
     AbstractEntity,
@@ -92,5 +92,57 @@ describe('MultigetSelect search text', () => {
         await waitFor(() => {
             expect(onSave).toHaveBeenCalledWith(expect.objectContaining({searchString: '3993'}))
         })
+    })
+
+    it('fills the list from the latest search only, though an earlier answer comes later (#174531)', async () => {
+        let answerEmptySearch: (entities: AbstractEntity[]) => void = () => undefined
+        const getMatchLinkedItems = jest.fn(
+            (request: GetMatchLinkedItemsRequest): Promise<AbstractEntity[]> => (
+                request.searchString === ''
+                    ? new Promise(resolve => {
+                        answerEmptySearch = resolve
+                    })
+                    : Promise.resolve([{id: 536433, displayName: '(536433) Pasted gate'}])
+            ),
+        )
+        const {container} = render(
+            <SearchUIProvider defaults={{getMatchLinkedItems}}>
+                <MultigetSelectStoreProvider>
+                    <MultigetSelect
+                        actionsPlacement='inline'
+                        linkedMultigetCriteria={[]}
+                        multigetCriterion={gateCriterion}
+                        onCancel={jest.fn()}
+                        onSave={jest.fn()}
+                    />
+                </MultigetSelectStoreProvider>
+            </SearchUIProvider>,
+        )
+        const search = container.querySelector<HTMLInputElement>(
+            'input[data-autotest="criterion-multiget-search"]',
+        ) as HTMLInputElement
+        const available = () => Array.from(
+            container.querySelectorAll('[data-autotest="criterion-multiget-add"]'),
+            item => item.textContent ?? '',
+        )
+
+        await waitFor(() => {
+            expect(getMatchLinkedItems).toHaveBeenCalledWith(expect.objectContaining({searchString: ''}))
+        })
+
+        // A value pasted while the first, empty search of the dialog is still on its way.
+        fireEvent.change(search, {target: {value: '536433'}})
+        await waitFor(() => {
+            expect(available()).toEqual([expect.stringContaining('(536433) Pasted gate')])
+        })
+
+        await act(async () => {
+            answerEmptySearch([
+                {id: 700, displayName: '(700) First gate'},
+                {id: 3993, displayName: '(3993) Second gate'},
+            ])
+        })
+
+        expect(available()).toEqual([expect.stringContaining('(536433) Pasted gate')])
     })
 })

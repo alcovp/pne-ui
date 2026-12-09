@@ -72,6 +72,9 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
     ])
 
     useEffect(() => {
+        // Answers come back in any order, and only the latest request may fill the list: a slow earlier one
+        // (the empty search of a dialog just opened) replaced the result of a value pasted meanwhile (#174531).
+        let latest = true
         setLoading(true)
         getMatchLinkedItems({
             type: multigetCriterion.entityType,
@@ -82,6 +85,9 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
             criteria: linkedMultigetCriteria,
         })
             .then(entities => {
+                if (!latest) {
+                    return
+                }
                 if (!entities.length && currentPage > 1) {
                     setCurrentPage(1)
                 } else {
@@ -92,6 +98,10 @@ export const MultigetSelect = (props: MultigetSelectProps) => {
             })
             // .catch(raiseUIError);
             .catch(console.error)
+
+        return () => {
+            latest = false
+        }
     }, [
         searchQuery,
         searchLabel,
