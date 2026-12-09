@@ -1984,8 +1984,10 @@ const calculateNonExactDates = (
             if (dateRangeSpec.beforeCount === null) {
                 throw new Error("Don't do like this")
             }
-            from = nowLocal.startOf('day').subtract(dateRangeSpec.beforeCount, 'd')
-            to = nowLocal.startOf('day').add(1, 'day')
+            // As Wicket's DateRange.daysBefore (Production Bug #22516): N days back from now and the end a day
+            // ahead, not whole calendar days — those caught the extra hours of the first day (#174531).
+            from = nowServer.subtract(dateRangeSpec.beforeCount, 'day')
+            to = nowServer.add(1, 'day')
             break
         case 'HOURS_BEFORE':
             if (dateRangeSpec.beforeCount === null) {

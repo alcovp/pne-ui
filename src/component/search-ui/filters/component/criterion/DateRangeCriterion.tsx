@@ -99,19 +99,31 @@ export const DateRangeCriterion = (props: Props) => {
             error.code === SEARCH_UI_DATE_RANGE_END_BEFORE_START,
     )
 
+    // The field shows what is typed, but only a whole number from 1 reaches the filters: an emptied field or 0
+    // keeps the last count, as in Wicket (it ignores an empty count, 1 by default), and the field shows that
+    // count again when it loses focus (#174531).
+    const storedBeforeCount = dateRangeSpec.beforeCount > 0 ? String(dateRangeSpec.beforeCount) : ''
+    const [beforeCountText, setBeforeCountText] = useState(storedBeforeCount)
+
+    useEffect(() => {
+        setBeforeCountText(storedBeforeCount)
+    }, [storedBeforeCount])
+
     const changeBeforeCount = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
         const value = event.target.value
-        let beforeCount = 0
+        setBeforeCountText(value)
 
-        if (value) {
-            beforeCount = Number.parseInt(value)
+        if (!/^\d+$/.test(value) || Number(value) < 1) {
+            return
         }
 
         setDateRangeCriterion({
             ...dateRangeSpec,
-            beforeCount: beforeCount,
+            beforeCount: Number(value),
         })
     }
+
+    const restoreBeforeCount = () => setBeforeCountText(storedBeforeCount)
 
     const exactDates = dateRangeSpec.dateRangeSpecType === 'EXACTLY'
     const daysOrHoursBefore =
@@ -312,8 +324,9 @@ export const DateRangeCriterion = (props: Props) => {
                 <SearchUIDateRangeSpecTypeSelect />
                 {daysOrHoursBefore ? (
                     <PneTextField
-                        value={dateRangeSpec.beforeCount || ''}
+                        value={beforeCountText}
                         onChange={changeBeforeCount}
+                        onBlur={restoreBeforeCount}
                         type={'number'}
                         slotProps={{
                             htmlInput: {
