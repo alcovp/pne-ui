@@ -372,6 +372,42 @@ describe('SearchUI templates menu', () => {
             expect(saveSearchTemplate).not.toHaveBeenCalled()
             expect(document.body.querySelector('[data-autotest="template-editor"]')).not.toBeNull()
         })
+
+        it('stops a name longer than 128 characters before the server is asked', async () => {
+            const searchTemplateExists = jest.fn().mockResolvedValue(false)
+            const saveSearchTemplate = jest.fn().mockResolvedValue(undefined)
+            renderMenu({searchTemplateExists, saveSearchTemplate})
+            const {editor, name, create, form} = await openEditor()
+
+            fireEvent.change(name, {target: {value: 'n'.repeat(129)}})
+            // The name is kept as typed, with the reason under the field.
+            expect(name.value).toHaveLength(129)
+            expect(name.getAttribute('aria-invalid')).toBe('true')
+            expect(editor.textContent).toContain('react.searchUI.template.name.tooLong')
+            expect(create.disabled).toBe(true)
+            // A submit that gets past the button asks nothing either.
+            fireEvent.submit(form)
+            await act(async () => {
+                await Promise.resolve()
+            })
+            expect(searchTemplateExists).not.toHaveBeenCalled()
+            expect(saveSearchTemplate).not.toHaveBeenCalled()
+
+            // 128 characters fit; the spaces around the name do not count.
+            const longestName = 'n'.repeat(128)
+            fireEvent.change(name, {target: {value: ` ${longestName} `}})
+            expect(editor.textContent).not.toContain('react.searchUI.template.name.tooLong')
+            expect(create.disabled).toBe(false)
+            fireEvent.click(create)
+
+            await waitFor(() =>
+                expect(saveSearchTemplate).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        templateName: longestName,
+                    }),
+                ),
+            )
+        })
     })
 
     it('marks the applied template once the filters change and discards the changes', async () => {

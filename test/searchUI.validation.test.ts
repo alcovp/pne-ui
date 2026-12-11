@@ -3,6 +3,7 @@ import {getSearchUIFiltersInitialState} from '../src/component/search-ui/filters
 import {createSearchUIFiltersStore} from '../src/component/search-ui/filters/state/store'
 import {initialSearchUIDefaults} from '../src/component/search-ui/SearchUIProvider'
 import {
+    SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED,
     SEARCH_UI_DATE_RANGE_END_BEFORE_START,
     SEARCH_UI_DATE_RANGE_INVALID_DATE,
     SEARCH_UI_DATE_RANGE_MAX_SPAN_EXCEEDED,
@@ -268,9 +269,40 @@ describe('SearchUI typed exact dates', () => {
         expect(validateSearchUIFiltersState(createExactState(null, new Date('2026-07-01T00:00:00.000Z'))).isValid).toBe(
             true,
         )
+        expect(validateSearchUIFiltersState(createExactState(null, null)).isValid).toBe(true)
+    })
+
+    it('asks for the missing ends of a range with a maximum instead of calling it too long', () => {
         expect(
             validateSearchUIFiltersState(
                 createExactState(new Date('2026-07-01T00:00:00.000Z'), null, {maxRangeSpanInDays: 93}),
+            ),
+        ).toEqual({
+            isValid: false,
+            errors: [
+                {
+                    criterion: CriterionTypeEnum.DATE_RANGE,
+                    code: SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED,
+                    messageKey: 'react.searchUI.dateRange.boundaryRequired',
+                    params: {boundary: 'to'},
+                },
+            ],
+        })
+        expect(
+            validateSearchUIFiltersState(createExactState(null, null, {maxRangeSpanInDays: 93})).errors.map(error => [
+                error.code,
+                error.params,
+            ]),
+        ).toEqual([
+            [SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED, {boundary: 'from'}],
+            [SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED, {boundary: 'to'}],
+        ])
+        // Both ends given: the span is checked as before.
+        expect(
+            validateSearchUIFiltersState(
+                createExactState(new Date('2026-01-01T00:00:00.000Z'), new Date('2026-07-01T00:00:00.000Z'), {
+                    maxRangeSpanInDays: 93,
+                }),
             ).errors.map(error => error.code),
         ).toEqual([SEARCH_UI_DATE_RANGE_MAX_SPAN_EXCEEDED])
     })

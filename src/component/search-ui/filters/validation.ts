@@ -9,6 +9,7 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 export const SEARCH_UI_DATE_RANGE_MAX_SPAN_EXCEEDED = 'DATE_RANGE_MAX_SPAN_EXCEEDED' as const
 export const SEARCH_UI_DATE_RANGE_INVALID_DATE = 'DATE_RANGE_INVALID_DATE' as const
 export const SEARCH_UI_DATE_RANGE_END_BEFORE_START = 'DATE_RANGE_END_BEFORE_START' as const
+export const SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED = 'DATE_RANGE_BOUNDARY_REQUIRED' as const
 export const SEARCH_UI_ORDERS_SEARCH_INVALID_REQUEST_SOURCE = 'ORDERS_SEARCH_INVALID_REQUEST_SOURCE' as const
 
 type SearchUIDateRangeCriterion = CriterionTypeEnum.DATE_RANGE | CriterionTypeEnum.DATE_RANGE_ORDERS
@@ -37,6 +38,15 @@ export type SearchUIValidationError =
           code: typeof SEARCH_UI_DATE_RANGE_END_BEFORE_START
           messageKey: 'react.searchUI.dateRange.endBeforeStart'
           params: Record<string, never>
+      }
+    | {
+          criterion: SearchUIDateRangeCriterion
+          /** An exact range with a maximum span has an empty end: an open range has no span to check. */
+          code: typeof SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED
+          messageKey: 'react.searchUI.dateRange.boundaryRequired'
+          params: {
+              boundary: SearchUIDateRangeBoundary
+          }
       }
     | {
           criterion: CriterionTypeEnum.ORDERS_SEARCH
@@ -148,8 +158,27 @@ const validateDateRange = (
     }
 
     if (dateFrom === null || dateTo === null) {
-        // An empty exact end reaches the DATE_INDEPENDENT bound, far beyond any maximum.
-        return exact ? createMaxRangeSpanExceededResult(criterion, maxRangeSpanInDays) : createValidResult()
+        if (!exact) {
+            return createValidResult()
+        }
+
+        // An empty exact end would reach the DATE_INDEPENDENT bound, far beyond any maximum:
+        // the user has not exceeded the span, the range is not given yet.
+        return createInvalidResult(
+            (
+                [
+                    ['from', dateFrom],
+                    ['to', dateTo],
+                ] as const
+            )
+                .filter(([, date]) => date === null)
+                .map(([boundary]) => ({
+                    criterion,
+                    code: SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED,
+                    messageKey: 'react.searchUI.dateRange.boundaryRequired',
+                    params: {boundary},
+                })),
+        )
     }
 
     const exceedsMaximum = isDateOnlyExactRange(state)
