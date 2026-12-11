@@ -55,7 +55,7 @@ const END_DAY = 3
 const END_MONTH = 4
 const END_YEAR = 5
 
-const renderExactRange = (options: {enableTimeSelection?: boolean} = {}) => {
+const renderExactRange = (options: {enableTimeSelection?: boolean, maxRangeSpanInDays?: number} = {}) => {
     const onFiltersUpdate = jest.fn<void, [SearchCriteria]>()
     const onValidationChange = jest.fn()
     render(<SearchUIFilters
@@ -80,7 +80,7 @@ const renderExactRange = (options: {enableTimeSelection?: boolean} = {}) => {
             hideTemplatesSelect: true,
             dateRange: options.enableTimeSelection
                 ? {enableTimeSelection: true}
-                : {dateOnlyTimeZone: 'UTC'},
+                : {dateOnlyTimeZone: 'UTC', maxRangeSpanInDays: options.maxRangeSpanInDays},
         }}
     />)
     return {onFiltersUpdate, onValidationChange}
@@ -205,6 +205,23 @@ describe('SearchUI exact date field', () => {
             dateTo: new Date('2999-12-31T00:00:00.000Z'),
         })))
         expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('asks for the cleared end where the range has a maximum, without calling the range too long', async () => {
+        const {onFiltersUpdate, onValidationChange} = renderExactRange({maxRangeSpanInDays: 93})
+        await waitFor(() => expect(onFiltersUpdate).toHaveBeenCalled())
+        onFiltersUpdate.mockClear()
+
+        clearSection(END_DAY)
+        clearSection(END_MONTH)
+        clearSection(END_YEAR)
+        leaveField()
+
+        await waitFor(() => expect(screen.getByRole('alert').textContent)
+            .toBe('react.searchUI.dateRange.boundaryRequired'))
+        expect(rangeField().getAttribute('aria-invalid')).toBe('true')
+        expect(onValidationChange).toHaveBeenLastCalledWith(expect.objectContaining({isValid: false}))
+        expect(onFiltersUpdate).not.toHaveBeenCalled()
     })
 
     it('judges a half-typed end once the field is left', async () => {

@@ -76,6 +76,7 @@ export {
 export { MultigetSelectStoreProvider } from '../component/search-ui/multiget_select/state/IsolatedStoreProvider'
 export { SearchUITemplate } from '../component/search-ui/filters/types'
 export {
+    SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED,
     SEARCH_UI_DATE_RANGE_END_BEFORE_START,
     SEARCH_UI_DATE_RANGE_INVALID_DATE,
     SEARCH_UI_DATE_RANGE_MAX_SPAN_EXCEEDED,

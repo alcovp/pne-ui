@@ -24,6 +24,7 @@ import {
     useSearchUIAutoTestScope,
 } from '../../AutoTestScope'
 import {
+    SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED,
     SEARCH_UI_DATE_RANGE_END_BEFORE_START,
     SEARCH_UI_DATE_RANGE_INVALID_DATE,
 } from '../../validation'
@@ -101,13 +102,14 @@ export const DateRangeCriterion = (props: Props) => {
         : CriterionTypeEnum.DATE_RANGE
     const dateErrors = validationResult.errors.filter(error => error.criterion === criterionType)
     const shownError = dateErrors[0]
-    const fromInError = dateErrors.some(error => (
-        error.code === SEARCH_UI_DATE_RANGE_INVALID_DATE && error.params.boundary === 'from'
+    // A wrong date and a missing one both point at their end of the range.
+    const boundaryInError = (boundary: 'from' | 'to') => dateErrors.some(error => (
+        (error.code === SEARCH_UI_DATE_RANGE_INVALID_DATE || error.code === SEARCH_UI_DATE_RANGE_BOUNDARY_REQUIRED)
+        && error.params.boundary === boundary
     ))
-    const toInError = dateErrors.some(error => (
-        (error.code === SEARCH_UI_DATE_RANGE_INVALID_DATE && error.params.boundary === 'to')
-        || error.code === SEARCH_UI_DATE_RANGE_END_BEFORE_START
-    ))
+    const fromInError = boundaryInError('from')
+    const toInError = boundaryInError('to')
+        || dateErrors.some(error => error.code === SEARCH_UI_DATE_RANGE_END_BEFORE_START)
 
     // The field shows what is typed, but only a whole number from 1 reaches the filters: an emptied field or 0
     // keeps the last count, as in Wicket (it ignores an empty count, 1 by default), and the field shows that

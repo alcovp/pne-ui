@@ -42,6 +42,7 @@ i18nForStorybook
                     'react.searchUI.dateRange.maxRangeSpanExceeded': 'Date range must not exceed {{maxRangeSpanInDays}} day(s)',
                     'react.searchUI.dateRange.invalidDate': 'Enter a valid date',
                     'react.searchUI.dateRange.endBeforeStart': 'The end date is before the start date',
+                    'react.searchUI.dateRange.boundaryRequired': 'Enter the start and end dates',
                     'react.searchUI.template': 'Saved filters',
                     'react.searchUI.template.create': 'New filter set',
                     'react.searchUI.template.update': 'Update',
