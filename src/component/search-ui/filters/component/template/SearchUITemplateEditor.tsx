@@ -9,6 +9,8 @@ import {useSearchUIAutoTestScope} from '../../AutoTestScope';
 
 const TEMPLATE_EDITOR_AUTOTEST_ID = 'template-editor';
 const CLOSE_TEMPLATE_EDITOR_AUTOTEST_ID = 'close-template-editor';
+/** The server keeps a template name in 128 characters; a longer one fails there with an unexplained error. */
+const TEMPLATE_NAME_MAX_LENGTH = 128;
 
 interface IProps {
     open: boolean
@@ -43,11 +45,14 @@ const SearchUITemplateEditor = (props: IProps) => {
         setShowFeedback(false)
     }
 
+    // The spaces around a name are not a part of it, so they do not count either.
+    const nameTooLong = templateName.trim().length > TEMPLATE_NAME_MAX_LENGTH
+
     const handleCreate = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         // The spaces around a name are not a part of it, so the check and the save take it without them.
         const name = templateName.trim()
-        if (name === '') {
+        if (name === '' || nameTooLong) {
             return
         }
 
@@ -77,6 +82,7 @@ const SearchUITemplateEditor = (props: IProps) => {
             primary={<PneButton
                 type='submit'
                 form={createFormId}
+                disabled={nameTooLong}
             >{t('create')}</PneButton>}
         />}
         open={open}
@@ -96,6 +102,10 @@ const SearchUITemplateEditor = (props: IProps) => {
                 value={templateName}
                 label={t('react.searchUI.template.name')}
                 onChange={handleChange}
+                error={nameTooLong}
+                helperText={nameTooLong
+                    ? t('react.searchUI.template.name.tooLong', {max: TEMPLATE_NAME_MAX_LENGTH})
+                    : undefined}
                 slotProps={{htmlInput: {required: true}}}
                 sx={{width: '100%'}}
                 autoFocus

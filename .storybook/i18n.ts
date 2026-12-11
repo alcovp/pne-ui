@@ -49,6 +49,7 @@ i18nForStorybook
                     'react.searchUI.template.default': 'Default',
                     'react.searchUI.template.name': 'Filter set name',
                     'react.searchUI.template.name.confirmRewrite': 'A filter set with this name already exists.',
+                    'react.searchUI.template.name.tooLong': 'The name must not exceed {{max}} characters',
                     'react.searchUI.template.newModal.title': 'New filter set',
                     'react.searchUI.template.updateModal.title': 'Update filter set',
                     'react.searchUI.template.saveAsNew': 'Save as new filter set',
